@@ -44,3 +44,4 @@ before any schema or code lands.
 | [0019](0019-signed-datasheet-reactance.md) | Signed reactance in `magneticDatasheetReactancePoint` | **Accepted** | 2.7.0 |
 | [0020](0020-core-fill-factor.md) | Fill factor of the core in `effectiveParameters` | **Accepted** | 2.8.0 |
 | [0021](0021-coupled-inductor-datasheet-curves.md) | Inductance and impedance curves on the datasheet `coupledInductor` electrical variant | **Accepted** | 2.9.0 |
+| [0022](0022-balun-datasheet-electrical.md) | Balun electrical variant (`subtype: "balun"`) in `magneticDatasheetInfo.electrical[]`, RF performance per band | **Accepted** | 2.10.0 |

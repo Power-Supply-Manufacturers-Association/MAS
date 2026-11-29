@@ -1,0 +1,44 @@
+{
+    "subtype": "balun",
+    "unbalancedImpedance": 50,
+    "balancedImpedance": 200,
+    "bands": [
+        {
+            "frequency": {
+                "minimum": 800000000.0,
+                "maximum": 1000000000.0
+            },
+            "returnLoss": {
+                "minimum": 14.5,
+                "nominal": 19
+            },
+            "insertionLoss": {
+                "nominal": 0.7,
+                "maximum": 1.0
+            },
+            "amplitudeBalance": {
+                "nominal": 0.6,
+                "maximum": 1.1
+            },
+            "phaseBalance": {
+                "nominal": 5.9,
+                "maximum": 8.0
+            },
+            "commonModeRejection": {
+                "nominal": 24.6
+            }
+        }
+    ],
+    "powerRatings": [
+        {
+            "power": 2.0,
+            "temperature": 85
+        },
+        {
+            "power": 1.2,
+            "temperature": 105
+        }
+    ],
+    "dcIsolated": true,
+    "dcFeed": true
+}

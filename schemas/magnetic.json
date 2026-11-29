@@ -229,6 +229,9 @@
                             },
                             {
                                 "$ref": "#/$defs/magneticDatasheetCableCoreElectrical"
+                            },
+                            {
+                                "$ref": "#/$defs/magneticDatasheetBalunElectrical"
                             }
                         ]
                     }
@@ -1117,6 +1120,162 @@
             },
             "required": [
                 "subtype"
+            ],
+            "additionalProperties": false
+        },
+        "magneticDatasheetBalunElectrical": {
+            "title": "MagneticDatasheetBalunElectrical",
+            "description": "Datasheet electrical characteristics of a balun (unbalanced-to-balanced transformer): wire-wound, transmission-line, multilayer-ceramic (LTCC) or thin-film. RF performance is stated per frequency band in bands[], one entry per column or sub-range of the datasheet table. See MAS-RFC 0022.",
+            "type": "object",
+            "properties": {
+                "subtype": {
+                    "description": "Discriminator selecting this electrical variant.",
+                    "const": "balun"
+                },
+                "name": {
+                    "description": "Label of this connection configuration as given in the datasheet. Omit for a part with a single configuration.",
+                    "type": "string"
+                },
+                "construction": {
+                    "description": "How the balun is built. 'wireWound' = windings on a ferrite core; 'transmissionLine' = coaxial or printed coupled lines (Guanella / Marchand); 'multilayerCeramic' = LTCC or multilayer LC network; 'thinFilm' = thin-film on a substrate or silicon (IPD). Omit unless the sheet states it.",
+                    "type": "string",
+                    "enum": [
+                        "wireWound",
+                        "transmissionLine",
+                        "multilayerCeramic",
+                        "thinFilm"
+                    ]
+                },
+                "unbalancedImpedance": {
+                    "description": "Nominal unbalanced (single-ended) port impedance, in ohms.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "balancedImpedance": {
+                    "description": "Nominal balanced port impedance, in ohms, measured differentially across the two balanced terminals (a sheet printing '2 x 50 Ω' states 100).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "impedanceRatio": {
+                    "description": "Balanced / unbalanced impedance ratio, dimensionless (a '1:4' balun is 4). Only for a sheet that prints the ratio and not the port impedances. Never derived from the two fields above.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "bands": {
+                    "description": "RF performance per frequency band, as printed.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/magneticDatasheetBalunBand"
+                    }
+                },
+                "powerRatings": {
+                    "description": "RF power handling, one entry per printed temperature / signal condition.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/rfPowerRating"
+                    }
+                },
+                "dcCurrents": {
+                    "description": "Maximum DC current per port, when printed (DC-feed / centre-tap baluns).",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/magneticDatasheetBalunDcCurrent"
+                    }
+                },
+                "dcResistances": {
+                    "description": "DC resistance per winding or port path, as printed, in ohms.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/dimensionWithTolerance"
+                    }
+                },
+                "ratedVoltageDC": {
+                    "description": "Rated DC voltage, in V.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "withstandingVoltageDC": {
+                    "description": "DC withstanding (dielectric test) voltage, in V.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "insulationResistance": {
+                    "description": "Minimum insulation resistance, in ohms.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "dcIsolated": {
+                    "description": "True when the sheet states there is no DC path between the unbalanced and balanced ports.",
+                    "type": "boolean"
+                },
+                "dcFeed": {
+                    "description": "True when the sheet names a DC-feed / centre-tap terminal for biasing the balanced side.",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "subtype"
+            ],
+            "additionalProperties": false
+        },
+        "magneticDatasheetBalunBand": {
+            "title": "MagneticDatasheetBalunBand",
+            "description": "One frequency band of a balun datasheet: the PEAS rfBandBase (frequency edges, insertion loss, return loss, VSWR) plus balun balance and rejection. insertionLoss is stored as printed: the excess loss over the ideal power split, which is how every sheet read for MAS-RFC 0022 prints it. Loss, balance and rejection figures are positive dB; phase balance is in degrees.",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/rfBandBase"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "amplitudeBalance": {
+                            "description": "Amplitude imbalance between the two balanced outputs, in dB (magnitude).",
+                            "$ref": "./utils.json#/$defs/dimensionWithTolerance"
+                        },
+                        "phaseBalance": {
+                            "description": "Phase imbalance: deviation of the balanced outputs from 180 degrees, in degrees (magnitude). Degrees as printed: a documented exception to the radian rule (docs/units.md).",
+                            "$ref": "./utils.json#/$defs/dimensionWithTolerance"
+                        },
+                        "commonModeRejection": {
+                            "description": "Common-mode rejection ratio (CMRR), in dB.",
+                            "$ref": "./utils.json#/$defs/dimensionWithTolerance"
+                        },
+                        "attenuationPoints": {
+                            "description": "Out-of-band attenuation rows of a balun-filter combination.",
+                            "type": "array",
+                            "items": {
+                                "$ref": "./utils.json#/$defs/rfAttenuationPoint"
+                            }
+                        }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "magneticDatasheetBalunDcCurrent": {
+            "title": "MagneticDatasheetBalunDcCurrent",
+            "description": "Maximum DC current through one port of a balun.",
+            "type": "object",
+            "properties": {
+                "port": {
+                    "description": "Port the current flows through.",
+                    "type": "string",
+                    "enum": [
+                        "unbalanced",
+                        "balanced",
+                        "centerTap"
+                    ]
+                },
+                "current": {
+                    "description": "Maximum DC current, in A.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            },
+            "required": [
+                "port",
+                "current"
             ],
             "additionalProperties": false
         },

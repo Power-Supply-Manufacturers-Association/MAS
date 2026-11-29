@@ -33,12 +33,13 @@ MAP = {
     # one datasheet curve point; a "#" ref is wrapped as {"$ref": ...}
     "magnetic/datasheet/reactancePoint": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetReactancePoint",
     "magnetic/datasheet/coupledInductorElectrical": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetCoupledInductorElectrical",
+    "magnetic/datasheet/balunElectrical": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetBalunElectrical",
 }
 
 
 def load_registry():
     resources = []
-    for repo in ("MAS", "PEAS", "CAS", "SAS", "RAS", "AAS", "CTAS", "CONAS", "TDAS", "EMAS", "TMAS"):
+    for repo in ("MAS", "PEAS", "CAS", "SAS", "RAS", "AAS", "CTAS", "CONAS", "TDAS", "EMAS", "TMAS", "FAS", "RFAS"):
         for f in glob.glob(os.path.join(PSMA, repo, "schemas", "**", "*.json"), recursive=True):
             try:
                 doc = json.load(open(f))

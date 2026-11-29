@@ -161,3 +161,9 @@ class DistributorInfo {
 MagneticManufacturerInfo ..> Cost : Dependency
 
 ```
+
+## Datasheet electrical variants: balun
+
+`magneticDatasheetInfo.electrical[]` holds one entry per connection configuration, and its `subtype` picks a closed variant: `inductor`, `coupledInductor`, `transformer`, `commonModeChoke`, `chipBead`, `cableCore` or `balun`.
+
+**`balun`.** An unbalanced-to-balanced transformer, whether wire-wound, transmission-line, LTCC or thin-film. `construction` says which, and is left out unless the sheet states it. `unbalancedImpedance` and `balancedImpedance` are the nominal port impedances in Ω, with the balanced side taken differentially (a sheet printing "2 x 50 Ω" states 100). `impedanceRatio` is only for a sheet that prints just the ratio. `bands[]` has one entry per column or sub-range of the datasheet table. Each entry gives the band edges in `frequency` and the printed min/typ/max of `insertionLoss`, `returnLoss` or `vswr`, `amplitudeBalance` (dB), `phaseBalance` (degrees from 180°), `commonModeRejection` (dB) and, for balun-filters, `attenuationPoints`. Loss and rejection figures are positive dB, and `insertionLoss` is the excess loss over the ideal split, as printed. `powerRatings` holds the power in W per printed temperature (dBm is converted). The DC block holds `dcCurrents`, `dcResistances`, `ratedVoltageDC`, `withstandingVoltageDC` and `insulationResistance`. `dcIsolated` and `dcFeed` record the DC-path statements. The band, attenuation and power-rating shapes are the shared PEAS `rfBandBase`, `rfAttenuationPoint` and `rfPowerRating`. Only `subtype` is required. See [MAS-RFC 0022](../proposals/0022-balun-datasheet-electrical.md).

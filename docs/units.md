@@ -43,8 +43,9 @@ values in `{value, unit}` objects, see that RFC.
 | Resistivity               | ohm metre                  | `Ohm.m`    | wire material |
 | Conductivity              | siemens per metre          | `S/m`      | wire material (alternate to resistivity) |
 | Angle                     | radian                     | `rad`      | phase, mechanical angle |
-| Plane angle (catalogue)   | degree                     | `deg`      | only where the catalogue source specifies degrees; document at the field |
+| Plane angle (catalogue)   | degree                     | `deg`      | only where the catalogue source specifies degrees; document at the field (e.g. balun `phaseBalance`) |
 | Dimensionless ratios      | dimensionless              | `1`        | duty cycle, turns ratio, winding fill factor |
+| Level / ratio (RF, catalogue) | decibel                | `dB`       | datasheet insertion / return loss, common-mode-choke insertion loss, balun amplitude balance and CMRR; a documented SI exception (PEAS rfBandBase), positive magnitudes as printed |
 
 ## Conventions
 

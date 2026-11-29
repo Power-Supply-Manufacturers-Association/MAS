@@ -19,7 +19,7 @@ MAJOR.
 
 ## [Unreleased]
 
-The next release is **2.9.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, and the additive datasheet coupled-inductor curves to 2.9.0), a MAJOR one relative to 1.0.0: the *Breaking* block below removes the
+The next release is **2.9.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, and the additive datasheet balun variant to 2.10.0), a MAJOR one relative to 1.0.0: the *Breaking* block below removes the
 top-level `masVersion` and `masConformance` fields, renames/replaces material records
 (`TMFD`, `Metglas`, `Finemet`) and turns the core coating thickness from a number into a
 `dimensionWithTolerance`, so a document that uses any of them becomes invalid or stops
@@ -27,6 +27,20 @@ resolving. Everything else below is additive (new optional fields and new record
 requirement relaxed.
 
 ### Added
+
+- **Balun electrical variant on datasheet magnetics (MAS-RFC 0022).** A seventh closed
+  variant in `magnetic.json#/$defs/magneticDatasheetInfo` `electrical[]`, `subtype: "balun"`
+  (`magneticDatasheetBalunElectrical`), for wire-wound, transmission-line, LTCC and thin-film
+  baluns: `construction`, `unbalancedImpedance` / `balancedImpedance` / `impedanceRatio`,
+  `bands[]` (one entry per datasheet column or sub-range: PEAS `rfBandBase` frequency edges,
+  insertion loss, return loss, VSWR, plus `amplitudeBalance` in dB, `phaseBalance` in degrees,
+  `commonModeRejection` and `attenuationPoints`), `powerRatings[]` (PEAS `rfPowerRating`, W),
+  `dcCurrents[]`, `dcResistances[]`, `ratedVoltageDC`, `withstandingVoltageDC`,
+  `insulationResistance`, `dcIsolated`, `dcFeed`. Only `subtype` is required. Baluns were
+  stored as an empty `transformer` entry because no variant could hold what their sheets print.
+  `utils.json` gains PEAS aliases `rfBandBase`, `rfAttenuationPoint`, `rfPowerRating` (the
+  shared RF types added to PEAS on 2026-11-29). dB is a documented unit exception
+  (`docs/units.md`). Fixture: `samples/magnetic/datasheet/balunElectrical/`.
 
 - **Inductance and impedance curves on datasheet coupled inductors (MAS-RFC 0021).** Optional
   `inductancePoints` and `impedancePoints` on

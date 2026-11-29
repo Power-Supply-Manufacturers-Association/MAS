@@ -407,6 +407,15 @@
         "provenance": {
             "$ref": "https://psma.com/peas/utils.json#/$defs/provenance",
             "$comment": "Alias to the canonical PEAS provenance (the former inline copy was byte-identical)."
+        },
+        "rfBandBase": {
+            "$ref": "https://psma.com/peas/utils.json#/$defs/rfBandBase"
+        },
+        "rfAttenuationPoint": {
+            "$ref": "https://psma.com/peas/utils.json#/$defs/rfAttenuationPoint"
+        },
+        "rfPowerRating": {
+            "$ref": "https://psma.com/peas/utils.json#/$defs/rfPowerRating"
         }
     }
 }
