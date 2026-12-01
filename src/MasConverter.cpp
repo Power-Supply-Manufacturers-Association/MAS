@@ -146,7 +146,8 @@ std::vector<double> winding_resistances(const json& e, size_t nsec, const std::s
     return r;
 }
 
-json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std::vector<double>& dcr) {
+json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std::vector<double>& dcr,
+                    const LeakageOf& leakageOf) {
     const json& mag = peas.at("magnetic");
     if (!mag.contains("manufacturerInfo") || !mag.at("manufacturerInfo").is_object())
         throw std::runtime_error("MAS DATASHEET: magnetic.manufacturerInfo missing on '" + name +
@@ -182,33 +183,70 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
     dcr = winding_resistances(e, nsec, subtype, name);
 
     if (subtype == "commonModeChoke") {
-        // One winding per line, all on one core with equal turns: the line-to-line ratio is 1 by construction,
-        // checked against the coil the record describes (744824310: 48/48 turns). `inductance` is the
-        // per-winding (common-mode) inductance.
-        const json& w = coil_windings(mag, name);
-        if (w.size() != nsec + 1)
-            throw MasConversionError(MasErrorReason::WindingMismatch, {"coil.functionalDescription"},
-                                     "MAS DATASHEET: common-mode choke '" + name + "' has " +
-                                     std::to_string(w.size()) + " winding(s); the circuit wires " +
-                                     std::to_string(nsec + 1));
-        for (const auto& wi : w)
-            if (!wi.contains("numberTurns") || !wi.at("numberTurns").is_number()
-                || wi.at("numberTurns").get<double>() != w.at(0).at("numberTurns").get<double>())
-                throw MasConversionError(MasErrorReason::WindingMismatch, {"coil.functionalDescription.numberTurns"},
-                                         "MAS DATASHEET: common-mode choke '" + name + "' windings do not all "
-                                         "state the same numberTurns");
-        // Leakage. A stated leakageInductance on a CMC entry is (by vendor usage) the differential-mode
-        // inductance; how it maps onto the per-winding coupled model is not defined yet (Alf 2026-12-01: throw
-        // until defined). Without one, the leakage is MKF's to compute (magnetic_autocomplete on the record's
-        // core + coil, then calculate_leakage_inductance); Kirchhoff does not re-derive it, and MKF is not
-        // reachable from this converter (MKF links Kirchhoff, so Kirchhoff cannot link MKF), so it throws.
-        if (e.contains("leakageInductance") && !e.at("leakageInductance").is_null())
-            throw MasConversionError(MasErrorReason::LeakageMappingUndefined, {"leakageInductance"},
-                                     "MAS DATASHEET: common-mode choke '" + name + "' states leakageInductance; "
-                                     "its mapping onto the coupled-winding model is not defined yet");
-        throw MasConversionError(MasErrorReason::LeakageUnavailable, {"leakageInductance"},
-                                 "MAS DATASHEET: common-mode choke '" + name + "' states no leakage, and the "
-                                 "MKF leakage computation is not reachable from Kirchhoff");
+        // One winding per line on one core. MAS defines a CMC entry's `inductance` as THE per-line common-mode
+        // inductance, so every line has the same inductance and the line-to-line ratio is 1 by that definition.
+        // When the record also describes its coil, the coil is checked against it (744824310: 48/48 turns); a
+        // record without a coil (e.g. PLT10HN401100P0) takes its line count from the circuit wiring.
+        if (mag.contains("coil") && !mag.at("coil").is_null()) {
+            const json& w = coil_windings(mag, name);
+            if (w.size() != nsec + 1)
+                throw MasConversionError(MasErrorReason::WindingMismatch, {"coil.functionalDescription"},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' has " +
+                                         std::to_string(w.size()) + " winding(s); the circuit wires " +
+                                         std::to_string(nsec + 1));
+            for (const auto& wi : w)
+                if (!wi.contains("numberTurns") || !wi.at("numberTurns").is_number()
+                    || wi.at("numberTurns").get<double>() != w.at(0).at("numberTurns").get<double>())
+                    throw MasConversionError(MasErrorReason::WindingMismatch,
+                                             {"coil.functionalDescription.numberTurns"},
+                                             "MAS DATASHEET: common-mode choke '" + name + "' windings do not all "
+                                             "state the same numberTurns");
+        }
+        const std::vector<double> ratios(nsec, 1.0);
+        json leakage = json::array();
+        if (e.contains("leakageInductance") && !e.at("leakageInductance").is_null()) {
+            // A stated CMC leakageInductance is the TOTAL differential-mode inductance: both lines in series,
+            // windings opposed (Alf 2026-12-01, round 3). In the coupled model L1 = L2 = L, M = k*L, that series-
+            // opposed inductance is 2*L*(1 - k), i.e. each line's leakage L*(1 - k) is stated/2, and
+            // k = 1 - (stated/2)/L. The CIAS emitter carries leakage as the primary-referred short-circuit value
+            // Llk = Lp*(1 - k^2), from which it re-derives exactly this k, so that is the value carried.
+            // Defined for a two-line choke only: with more lines the emitter couples secondary pairs as
+            // k_i*k_j, which cannot keep every line pair at the stated DM inductance.
+            if (nsec != 1)
+                throw MasConversionError(MasErrorReason::MultiLineLeakageUnmapped, {"leakageInductance"},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' states a differential-"
+                                         "mode leakageInductance for " + std::to_string(nsec + 1) + " lines; the "
+                                         "pairwise mapping is defined for two lines only");
+            const double ldm = PEAS::resolve_dimensional_values(e.at("leakageInductance"));
+            if (!(ldm > 0.0) || !(ldm < 2.0 * lp))
+                throw MasConversionError(MasErrorReason::LeakageInvalid, {"leakageInductance"},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' states a differential-"
+                                         "mode inductance that is not in (0, 2*L_cm)");
+            const double k = 1.0 - 0.5 * ldm / lp;
+            leakage.push_back(json{{"nominal", lp * (1.0 - k * k)}});
+        } else {
+            // No stated leakage: it is the caller's leakage provider's to compute (MKF / PyOpenMagnetics:
+            // magnetic_autocomplete on the record's core + coil, then calculate_leakage_inductance). Kirchhoff
+            // and MAS never derive it. The winding layout behind that value is MKF's assumption.
+            if (!leakageOf)
+                throw MasConversionError(MasErrorReason::LeakageUnavailable, {"leakageInductance"},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' states no leakage, and "
+                                         "no leakage provider was given to compute it");
+            const std::vector<double> lk = leakageOf(peas);
+            if (lk.size() != nsec)
+                throw MasConversionError(MasErrorReason::LeakageInvalid, {"leakageInductance"},
+                                         "MAS DATASHEET: the leakage provider returned " + std::to_string(lk.size()) +
+                                         " value(s) for common-mode choke '" + name + "' with " +
+                                         std::to_string(nsec) + " secondary line(s)");
+            for (double v : lk) {
+                if (!(v > 0.0) || !(v < lp))
+                    throw MasConversionError(MasErrorReason::LeakageInvalid, {"leakageInductance"},
+                                             "MAS DATASHEET: the leakage provider returned a leakage outside "
+                                             "(0, L_cm) for common-mode choke '" + name + "'");
+                leakage.push_back(json{{"nominal", v}});
+            }
+        }
+        return make_magnetic_atom(lp, ratios, leakage);
     }
 
     // Turns ratios: the datasheet-stated values, count-checked against the circuit wiring. A
@@ -265,7 +303,7 @@ json winding_net(const std::string& port, const std::string& comp, const std::st
 } // namespace
 
 json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::string& name,
-                 std::optional<size_t> wiredSecondaries) {
+                 std::optional<size_t> wiredSecondaries, const LeakageOf& leakageOf) {
     using Origin = PEAS::Fidelity::Origin;
 
     // A bound catalogue record carries no inputs (catalogue records are not standalone PEAS documents): its
@@ -347,7 +385,7 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
     } else if (fidelity.origin == Origin::DATASHEET) {
         if (!peas.contains("magnetic") || !peas.at("magnetic").is_object())
             throw std::runtime_error("MAS DATASHEET: 'magnetic' component missing from PEAS document");
-        atomData = datasheet_atom(peas, nsec, name, dcr);
+        atomData = datasheet_atom(peas, nsec, name, dcr, leakageOf);
     } else {
         auto dr = peas.at("inputs").at("designRequirements").get<DesignRequirements>();
         const double lp = PEAS::resolve_dimensional_values(dr.get_magnetizing_inductance());
