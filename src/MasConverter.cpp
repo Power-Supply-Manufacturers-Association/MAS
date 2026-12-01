@@ -57,8 +57,8 @@ const json& select_datasheet_electrical(const json& electrical, size_t nsec,
     if (hits.empty())
         throw MasConversionError(MasErrorReason::WindingMismatch, {},
             "MAS DATASHEET: no " +
-            std::string(nsec > 0 ? "transformer/coupledInductor entry (nor a commonModeChoke one)" : "inductor entry") +
-            " in datasheetInfo.electrical of '" + name + "' (" +
+            std::string(nsec > 0 ? "transformer, coupledInductor or commonModeChoke" : "inductor") +
+            " entry in datasheetInfo.electrical of '" + name + "' (" +
             std::to_string(electrical.size()) + " configuration(s) present)");
     if (hits.size() > 1) {
         // Several qualifying wirings: keep only those whose stated turnsRatios count matches the
