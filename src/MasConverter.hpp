@@ -19,13 +19,44 @@
 // unity for matrix conditioning).
 
 #include <nlohmann/json.hpp>
+#include <optional>
+#include <stdexcept>
 #include <string>
+#include <vector>
 #include "Fidelity.hpp"
 
 namespace MAS {
 
+// Why a MAS lowering refused a part. Callers decide on this enum, never on the message text.
+enum class MasErrorReason {
+    MissingField,              // a value the model needs is not stated; fields() names it
+    WindingMismatch,           // the part's windings do not realise the circuit's wiring
+    AmbiguousConfiguration,    // several datasheet wiring configurations qualify
+    LeakageUnavailable,        // a common-mode choke states no leakage, and MKF is not reachable to compute it
+    LeakageMappingUndefined,   // a common-mode choke states leakageInductance; its mapping is not defined yet
+    DcResistanceCountMismatch  // dcResistances does not have one entry per winding
+};
+
+class MasConversionError : public std::runtime_error {
+public:
+    MasConversionError(MasErrorReason reason, std::vector<std::string> fields, const std::string& message)
+        : std::runtime_error(message), reason_(reason), fields_(std::move(fields)) {}
+    MasErrorReason reason() const { return reason_; }
+    const std::vector<std::string>& fields() const { return fields_; }
+private:
+    MasErrorReason reason_;
+    std::vector<std::string> fields_;
+};
+
+// wiredSecondaries: the number of secondary windings the circuit wires on this component (secondary{i} pins,
+// i = 1..n). Used ONLY for a bound catalogue record, which carries no inputs.designRequirements to state its
+// winding shape; a document with designRequirements takes the shape from its turnsRatios, as before.
+//
+// DATASHEET winding resistance: every stated dcResistances entry is rendered as a series R in its winding
+// (primary first, then secondary 1..n), so the leaf is then T + one R per winding.
 nlohmann::json mas_to_cias(const nlohmann::json& peas,
                            const PEAS::Fidelity& fidelity,
-                           const std::string& name = "transformer");
+                           const std::string& name = "transformer",
+                           std::optional<size_t> wiredSecondaries = std::nullopt);
 
 } // namespace MAS
