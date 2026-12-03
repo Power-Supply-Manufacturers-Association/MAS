@@ -242,6 +242,11 @@ requirement relaxed.
 
 ### Changed
 
+- **A foil end formed into its own terminal needs no `leadConductor` (MAS-RFC 0023, description only).**
+  `coil.json#/$defs/connection` `leadConductor`: the description said a foil or planar sheet is never
+  routed out as its own lead; it now adds "unless its end is stamped or formed into the terminal itself
+  (for example foil ends stamped into pin-header pins)". The validation surface does not change.
+
 - **Datasheet reactance is signed (MAS-RFC 0019).** `magneticDatasheetReactancePoint.reactance`
   in `schemas/magnetic.json` loses its `minimum: 0`: X = Im(Z) is positive while the part is
   inductive and negative once it is capacitive above self-resonance, and manufacturers publish

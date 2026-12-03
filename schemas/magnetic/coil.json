@@ -800,7 +800,7 @@
                     "additionalProperties": false
                 },
                 "leadConductor": {
-                    "description": "Conductor that carries this end from the winding to its terminal when it is a separate piece joined to the winding's own conductor, such as a round wire soldered to a foil end or a copper strip welded across the foil width. Its own cross-section is what the lead occupies where it crosses other turns. Absent means the winding's own conductor is the lead, which is what a round, litz or rectangular wire is; a foil or planar sheet is not routed out as its own lead.",
+                    "description": "Conductor that carries this end from the winding to its terminal when it is a separate piece joined to the winding's own conductor, such as a round wire soldered to a foil end or a copper strip welded across the foil width. Its own cross-section is what the lead occupies where it crosses other turns. Absent means the winding's own conductor is the lead, which is what a round, litz or rectangular wire is; a foil or planar sheet is not routed out as its own lead, unless its end is stamped or formed into the terminal itself (for example foil ends stamped into pin-header pins).",
                     "title": "WireDataOrNameUnion",
                     "oneOf": [
                         {
