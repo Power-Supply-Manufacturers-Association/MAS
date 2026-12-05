@@ -28,6 +28,12 @@ requirement relaxed.
 
 ### Added
 
+- **Orderable codes on finished magnetic parts (MAS-RFC 0025).** `magnetic.json` `manufacturerInfo`
+  inherits the new optional PEAS `manufacturerInfo.orderableCodes[]` through `allOf`: every orderable
+  code the manufacturer prints for the part other than `reference`, each a closed `orderableCode`
+  (`code` required; `packing`, `quantity`, `package`, `status` only when the manufacturer states them).
+  No MAS schema file changes. Requires PEAS with `orderableCode`/`packingKind`.
+
 - **Datasheet pinout on finished magnetic parts (MAS-RFC 0024).** Optional
   `magneticDatasheetInfo.mechanical.pinout` (`magnetic.json#/$defs/magneticDatasheetPinout`), one
   entry per terminal as the datasheet prints it. Each entry is the shared PEAS `pin` (`pin`,
