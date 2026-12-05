@@ -19,7 +19,7 @@ MAJOR.
 
 ## [Unreleased]
 
-The next release is **2.9.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, and the additive datasheet balun variant to 2.10.0), a MAJOR one relative to 1.0.0: the *Breaking* block below removes the
+The next release is **2.9.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, the additive datasheet balun variant to 2.10.0, and the additive datasheet pinout to 2.11.0), a MAJOR one relative to 1.0.0: the *Breaking* block below removes the
 top-level `masVersion` and `masConformance` fields, renames/replaces material records
 (`TMFD`, `Metglas`, `Finemet`) and turns the core coating thickness from a number into a
 `dimensionWithTolerance`, so a document that uses any of them becomes invalid or stops
@@ -27,6 +27,25 @@ resolving. Everything else below is additive (new optional fields and new record
 requirement relaxed.
 
 ### Added
+
+- **Datasheet pinout on finished magnetic parts (MAS-RFC 0024).** Optional
+  `magneticDatasheetInfo.mechanical.pinout` (`magnetic.json#/$defs/magneticDatasheetPinout`), one
+  entry per terminal as the datasheet prints it. Each entry is the shared PEAS `pin` (`pin`,
+  `name`, `function`) extended with `windings[]`, a list of `{winding, end}` pairs
+  (`magneticDatasheetPinWinding`): `winding` is the 0-based position in datasheet winding order
+  (the order of the per-winding arrays of `electrical[]`), `end` is `start` (the schematic's
+  polarity dot), `finish` or `tap`, the same enum as coil `connection.end`. Four if/then rules tie
+  `function` to `windings`: a winding function (`windingStart`, `windingEnd`, `tap`,
+  `windingTerminal`) requires `windings` and only those functions may carry it; with
+  `windingStart`/`windingEnd`/`tap` every pair states `end`; with `windingTerminal` (PEAS-RFC
+  0004: a winding end whose sheet prints no polarity mark) no pair does. Several pins with the
+  same pair are one node the board must tie. Also optional `magneticDatasheetPart.windingNames[]`,
+  the winding labels as printed, in the same order (labels need not be unique). Requires PEAS
+  with `pinFunction` value `windingTerminal` (PEAS-RFC 0004, PEAS f9d469b). The checks JSON
+  Schema cannot express (unique pins, index range, polarity consistency, agreement with
+  `coil.functionalDescription[].connections`) belong to the reference binding and are not
+  implemented yet. Fixtures: `samples/magnetic/datasheet/pinout/`,
+  `samples/magnetic/datasheet/part/`.
 
 - **Balun electrical variant on datasheet magnetics (MAS-RFC 0022).** A seventh closed
   variant in `magnetic.json#/$defs/magneticDatasheetInfo` `electrical[]`, `subtype: "balun"`

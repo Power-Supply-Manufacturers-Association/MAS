@@ -1,0 +1,42 @@
+[
+    {
+        "pin": "1",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "2",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "4",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "3",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "finish"
+            }
+        ]
+    }
+]

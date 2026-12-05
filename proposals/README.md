@@ -46,3 +46,4 @@ before any schema or code lands.
 | [0021](0021-coupled-inductor-datasheet-curves.md) | Inductance and impedance curves on the datasheet `coupledInductor` electrical variant | **Accepted** | 2.9.0 |
 | [0022](0022-balun-datasheet-electrical.md) | Balun electrical variant (`subtype: "balun"`) in `magneticDatasheetInfo.electrical[]`, RF performance per band | **Accepted** | 2.10.0 |
 | [0023](0023-formed-foil-terminals.md) | Foil ends formed into their own terminals: `connection.leadConductor` wording | **Implemented** | 2.10.0 |
+| [0024](0024-datasheet-pinout-for-magnetics.md) | Datasheet pinout of finished magnetics: `mechanical.pinout` (PEAS `pin` + `windings[]` pairs), `part.windingNames`; supersedes the `pinout` half of 0010 for datasheet magnetics | **Accepted** | 2.11.0 |

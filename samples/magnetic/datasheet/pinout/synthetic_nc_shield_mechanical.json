@@ -1,0 +1,80 @@
+[
+    {
+        "pin": "1",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "2",
+        "name": "NC",
+        "function": "noConnect"
+    },
+    {
+        "pin": "3",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "4",
+        "name": "SHIELD",
+        "function": "shield"
+    },
+    {
+        "pin": "5",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "6",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "7",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "8",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "M1",
+        "function": "mechanical"
+    },
+    {
+        "pin": "M2",
+        "function": "mechanical"
+    }
+]

@@ -1,0 +1,118 @@
+[
+    {
+        "pin": "3",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "2",
+        "function": "tap",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "tap"
+            }
+        ]
+    },
+    {
+        "pin": "1",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 0,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "5",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "4",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 1,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "8",
+        "function": "windingStart",
+        "windings": [
+            {
+                "winding": 3,
+                "end": "start"
+            }
+        ]
+    },
+    {
+        "pin": "10",
+        "function": "tap",
+        "windings": [
+            {
+                "winding": 2,
+                "end": "start"
+            },
+            {
+                "winding": 3,
+                "end": "tap"
+            }
+        ]
+    },
+    {
+        "pin": "11",
+        "function": "tap",
+        "windings": [
+            {
+                "winding": 2,
+                "end": "start"
+            },
+            {
+                "winding": 3,
+                "end": "tap"
+            }
+        ]
+    },
+    {
+        "pin": "13",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 2,
+                "end": "finish"
+            },
+            {
+                "winding": 3,
+                "end": "finish"
+            }
+        ]
+    },
+    {
+        "pin": "14",
+        "function": "windingEnd",
+        "windings": [
+            {
+                "winding": 2,
+                "end": "finish"
+            },
+            {
+                "winding": 3,
+                "end": "finish"
+            }
+        ]
+    }
+]

@@ -317,6 +317,15 @@
                         "double",
                         "reinforced"
                     ]
+                },
+                "windingNames": {
+                    "description": "Winding labels as the datasheet prints them (e.g. 'PRI', 'AUX', 'SEC', 'L1'), in datasheet winding order: the order of the per-winding arrays of electrical[] (dcResistances, ratedCurrents), position 0 being the winding turnsRatios are referred to. Labels need not be unique (a sheet may print 'SEC' twice); windings are referenced by position, never by label. When numberOfWindings is present the array has that length (validator rule, not expressible in JSON Schema).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 }
             },
             "additionalProperties": false
@@ -1388,6 +1397,10 @@
                 "weight": {
                     "description": "Body weight in kilograms.",
                     "$ref": "./utils.json#/$defs/dimensionWithTolerance"
+                },
+                "pinout": {
+                    "description": "Per-terminal map of the finished part as its datasheet prints it (MAS-RFC 0024): one entry per terminal, built on the shared PEAS pin (pin, name, function). Winding terminals additionally state which datasheet winding(s) they terminate and at which end. Configuration-independent: it describes the package, not a series/parallel wiring of it.",
+                    "$ref": "#/$defs/magneticDatasheetPinout"
                 }
             },
             "additionalProperties": false
@@ -1423,6 +1436,151 @@
                 "rp",
                 "cp",
                 "lp"
+            ],
+            "additionalProperties": false
+        },
+        "magneticDatasheetPinout": {
+            "title": "MagneticDatasheetPinout",
+            "description": "Datasheet pinout of a finished magnetic part (MAS-RFC 0024). Items extend the shared PEAS pin with 'windings' through the sanctioned allOf idiom, sealed with unevaluatedProperties:false. A winding terminal (function windingStart, windingEnd, tap or windingTerminal) must carry 'windings', and a pin carrying 'windings' must have one of those four functions. With windingStart, windingEnd or tap every (winding, end) pair states its end; with windingTerminal (no polarity printed) no pair does. Rules JSON Schema cannot express (unique pin designators; winding indices 0..N-1 with N = part.numberOfWindings when present; at least one start and one finish pin per winding; function equal to the summary of windings[].end; a winding is either polarized (start and finish terminals) or unpolarized (exactly two windingTerminal pins, plus any taps); agreement with coil.functionalDescription[].connections) are checked by the MAS reference binding (MAS-RFC 0024, Validation).",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/magneticDatasheetPin"
+            }
+        },
+        "magneticDatasheetPin": {
+            "title": "MagneticDatasheetPin",
+            "description": "One terminal of a finished magnetic part: the PEAS pin triple, plus the winding(s) it terminates.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/pin"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "windings": {
+                            "description": "The datasheet windings this terminal terminates, and at which end. Usually one entry; several when windings share a terminal (a stacked secondary whose sections share a return pin, a tap that is also the start of the next section). Several terminals with the same (winding, end) pair are one electrical node: a board must connect all of them (the sheet's 'tie 6+7').",
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/magneticDatasheetPinWinding"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "windings"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "function": {
+                                "enum": [
+                                    "windingStart",
+                                    "windingEnd",
+                                    "tap",
+                                    "windingTerminal"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "function": {
+                                "enum": [
+                                    "windingStart",
+                                    "windingEnd",
+                                    "tap",
+                                    "windingTerminal"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "function"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "windings"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "function": {
+                                "enum": [
+                                    "windingStart",
+                                    "windingEnd",
+                                    "tap"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "function"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "windings": {
+                                "items": {
+                                    "required": [
+                                        "end"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "function": {
+                                "const": "windingTerminal"
+                            }
+                        },
+                        "required": [
+                            "function"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "windings": {
+                                "items": {
+                                    "not": {
+                                        "required": [
+                                            "end"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "magneticDatasheetPinWinding": {
+            "title": "MagneticDatasheetPinWinding",
+            "description": "One (winding, end) pair of a magnetic terminal.",
+            "type": "object",
+            "properties": {
+                "winding": {
+                    "description": "0-based position of the winding in datasheet winding order (see part.windingNames).",
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "end": {
+                    "description": "Which end of that winding the terminal is: start is the dot (polarity-marked) end as the datasheet's schematic prints it, finish the other end, tap an intermediate terminal. Same vocabulary as coil connection.end. Required when the pin's function is windingStart, windingEnd or tap; forbidden when it is windingTerminal (PEAS-RFC 0004: an end terminal of a winding whose datasheet prints no polarity mark), because then the sheet does not say which end is the start.",
+                    "$ref": "./magnetic/coil.json#/$defs/connection/properties/end"
+                }
+            },
+            "required": [
+                "winding"
             ],
             "additionalProperties": false
         }

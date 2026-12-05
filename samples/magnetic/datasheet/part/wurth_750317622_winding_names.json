@@ -1,0 +1,8 @@
+{
+    "numberOfWindings": 3,
+    "windingNames": [
+        "PRI",
+        "AUX",
+        "SEC"
+    ]
+}

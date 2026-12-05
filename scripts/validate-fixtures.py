@@ -34,6 +34,8 @@ MAP = {
     "magnetic/datasheet/reactancePoint": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetReactancePoint",
     "magnetic/datasheet/coupledInductorElectrical": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetCoupledInductorElectrical",
     "magnetic/datasheet/balunElectrical": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetBalunElectrical",
+    "magnetic/datasheet/pinout": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetPinout",
+    "magnetic/datasheet/part": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetPart",
 }
 
 
