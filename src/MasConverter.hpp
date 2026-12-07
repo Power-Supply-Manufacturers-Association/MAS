@@ -36,7 +36,10 @@ enum class MasErrorReason {
     LeakageUnavailable,        // a common-mode choke states no leakage, and no leakage provider was given
     LeakageInvalid,            // a stated or provided leakage cannot be realised (count, sign, >= the limit)
     MultiLineLeakageUnmapped,  // a stated CMC leakage on a choke with more than two lines (no pairwise mapping)
-    DcResistanceCountMismatch  // dcResistances does not have one entry per winding
+    DcResistanceCountMismatch, // dcResistances does not have one entry per winding
+    DcResistanceMissing,       // DATASHEET: the configuration entry states no dcResistances (unstated is not zero)
+    LeakageMissing             // DATASHEET: a multi-winding (transformer / coupledInductor) entry states neither
+                               // leakageInductance nor couplingCoefficient (unstated is not k = 1)
 };
 
 class MasConversionError : public std::runtime_error {
@@ -56,6 +59,8 @@ private:
 //
 // DATASHEET winding resistance: every stated dcResistances entry is rendered as a series R in its winding
 // (primary first, then secondary 1..n), so the leaf is then T + one R per winding.
+// A DATASHEET entry without dcResistances is refused (DcResistanceMissing); a transformer / coupledInductor entry
+// with neither leakageInductance nor couplingCoefficient is refused (LeakageMissing). ABT #3021.
 //
 // leakageOf (ABT #2705, Alf 2026-12-01 round 3): the caller-injected leakage source for a common-mode choke that
 // states no leakageInductance. It takes the whole PEAS magnetic record and returns one leakage inductance per

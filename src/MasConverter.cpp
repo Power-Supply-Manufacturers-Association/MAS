@@ -119,14 +119,18 @@ const json& coil_windings(const json& mag, const std::string& name) {
 }
 
 // Winding resistance, one value per winding (primary, then secondary 1..nsec), from the entry's stated
-// dcResistances, each resolved with the PEAS resolver. Absent -> empty (no resistance is rendered). A
+// dcResistances, each resolved with the PEAS resolver. Absent -> refused, DcResistanceMissing (ABT #3021: an unstated
+// winding resistance is not zero; proposal §12.2 "DCR (missing -> refused, WP0)"). A
 // common-mode choke entry stating ONE value carries it for every line: the catalogue states CMC resistance per
 // line, and every CMC entry stating dcResistances (197 with a described coil, 2026-12-01) states exactly one.
 // Any other count throws.
 std::vector<double> winding_resistances(const json& e, size_t nsec, const std::string& subtype,
                                         const std::string& name) {
     std::vector<double> r;
-    if (!e.contains("dcResistances") || e.at("dcResistances").is_null()) return r;
+    if (!e.contains("dcResistances") || e.at("dcResistances").is_null())
+        throw MasConversionError(MasErrorReason::DcResistanceMissing, {"dcResistances"},
+                                 "MAS DATASHEET: '" + name + "' states no dcResistances; an unstated winding "
+                                 "resistance is not zero, so the part cannot be lowered at DATASHEET fidelity");
     const json& d = e.at("dcResistances");
     const size_t nw = nsec + 1;
     if (!d.is_array() || d.empty())
@@ -182,7 +186,8 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
         throw MasConversionError(MasErrorReason::MissingField, {"inductance"}, "MAS DATASHEET: " + subtype + " entry of '" + name +
                                  "' has no inductance");
     const double lp = PEAS::resolve_dimensional_values(e.at("inductance"));
-    dcr = winding_resistances(e, nsec, subtype, name);
+    // The winding resistances are read last (after the wiring, ratios and leakage are checked), so a part refused
+    // for its shape is refused for that, not for a missing DCR.
 
     if (subtype == "commonModeChoke") {
         // One winding per line on one core. MAS defines a CMC entry's `inductance` as THE per-line common-mode
@@ -248,6 +253,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
                 leakage.push_back(json{{"nominal", v}});
             }
         }
+        dcr = winding_resistances(e, nsec, subtype, name);
         return make_magnetic_atom(lp, ratios, leakage);
     }
 
@@ -274,8 +280,9 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
     }
 
     // Leakage: forwarded per secondary for the emitter's K derivation. A stated couplingCoefficient
-    // converts through the same relation the emitter inverts (Llk = Lp*(1-k^2)). Absent both, the
-    // field is omitted and the emitter renders its near-ideal capped coupling.
+    // converts through the same relation the emitter inverts (Llk = Lp*(1-k^2)). Absent both, the part is
+    // refused, LeakageMissing (ABT #3021, proposal §12.2 "leakage inductance; missing at DATASHEET ->
+    // LeakageMissing"): at DATASHEET an unstated leakage is not k = 1. (REQUIREMENTS keeps k = 1, §5.2.)
     json leakage;
     if (nsec > 0) {
         if (e.contains("leakageInductance") && !e.at("leakageInductance").is_null()) {
@@ -289,9 +296,14 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
                                          " of '" + name + "' outside (0, 1]");
             leakage = json::array();
             for (size_t i = 0; i < nsec; ++i) leakage.push_back(json{{"nominal", lp * (1.0 - k * k)}});
+        } else {
+            throw MasConversionError(MasErrorReason::LeakageMissing, {"leakageInductance"},
+                                     "MAS DATASHEET: " + subtype + " entry of '" + name + "' states neither "
+                                     "leakageInductance nor couplingCoefficient");
         }
     }
 
+    dcr = winding_resistances(e, nsec, subtype, name);
     return make_magnetic_atom(lp, ratios, leakage);
 }
 

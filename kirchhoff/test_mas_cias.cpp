@@ -14,6 +14,20 @@ using PEAS::Fidelity;
 #define CHECK_MSG(cond, ...) do { INFO(__VA_ARGS__); CHECK(cond); } while (0)
 #define CHECK_THROWS_MSG(expr, ...) do { INFO(__VA_ARGS__); CHECK_THROWS(expr); } while (0)
 
+// ABT #3021 (WP0 A part 2) helper. Non-aborting: the reason enum of the MasConversionError the call throws, or an
+// empty optional when it does not throw one (that fails the CHECK it feeds and the test case goes on).
+template <class F>
+static std::optional<MAS::MasErrorReason> refusal(F&& f) {
+    try {
+        f();
+    } catch (const MAS::MasConversionError& e) {
+        return e.reason();
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+    return std::nullopt;
+}
+
 static double atom_lp(const json& leaf) {
     return leaf.at("components").at(0).at("data").at("inputs").at("designRequirements")
                .at("magnetizingInductance").at("nominal").get<double>();
@@ -108,15 +122,12 @@ TEST_CASE("MAS mas_to_cias DATASHEET origin (ABT #170)", "[mas]") {
             "magnetizingInductance": { "nominal": 1e-3 },
             "turnsRatios": [ { "nominal": 4.0 } ] } }
     })");
-    json leaf = MAS::mas_to_cias(xfmr, real);
-    CHECK_MSG(leaf.at("ports").size() == 4, "datasheet xfmr: ports still follow the circuit wiring");
-    const json& dr = atom_dr(leaf);
-    CHECK_MSG(dr.at("magnetizingInductance").at("nominal") == 2e-3,
-              "datasheet xfmr: L from datasheetInfo (2mH), not the 1mH seed");
-    CHECK_MSG(dr.at("turnsRatios").at(0).at("nominal") == 5.0,
-              "datasheet xfmr: turns ratio from datasheetInfo (5), not the seed (4)");
-    CHECK_MSG(dr.at("leakageInductance").at(0).at("nominal") == 8e-6,
-              "datasheet xfmr: leakage forwarded for the emitter's K");
+    // ABT #3021 (Alf 2026-12-07, "assertions follow the new rule"; fixtures unchanged): at DATASHEET an unstated
+    // winding resistance is not zero (proposal §12.2), so every entry below without dcResistances is refused,
+    // DcResistanceMissing. The datasheet L / ratio / leakage / DCR path is checked on a real part (WE 7508110100)
+    // in "MAS DATASHEET WE 7508110100 ...".
+    // Was: lowered, 4 ports, L 2 mH (not the 1 mH seed), ratio 5 (not 4), leakage 8 uH forwarded.
+    CHECK(refusal([&] { MAS::mas_to_cias(xfmr, real); }) == MAS::MasErrorReason::DcResistanceMissing);
 
     // Coupled inductor: one per-winding L, no stated ratios -> equal windings (ratio 1);
     // couplingCoefficient k converts to leakage via Llk = Lp*(1-k^2).
@@ -130,14 +141,8 @@ TEST_CASE("MAS mas_to_cias DATASHEET origin (ABT #170)", "[mas]") {
             "magnetizingInductance": { "nominal": 47e-6 },
             "turnsRatios": [ { "nominal": 1.0 } ] } }
     })");
-    json cleaf = MAS::mas_to_cias(cpl, real);
-    const json& cdr = atom_dr(cleaf);
-    CHECK_MSG(cdr.at("magnetizingInductance").at("nominal") == 47e-6, "datasheet coupled: per-winding L");
-    CHECK_MSG(cdr.at("turnsRatios").at(0).at("nominal") == 1.0,
-              "datasheet coupled: equal windings -> derived ratio 1");
-    const double llk = cdr.at("leakageInductance").at(0).at("nominal").get<double>();
-    CHECK_MSG(std::fabs(llk - 47e-6 * (1.0 - 0.995 * 0.995)) < 1e-12,
-              "datasheet coupled: k=0.995 -> Llk = Lp*(1-k^2)");
+    // Was: lowered, L 47 uH, derived ratio 1, k = 0.995 -> Llk = Lp*(1-k^2).
+    CHECK(refusal([&] { MAS::mas_to_cias(cpl, real); }) == MAS::MasErrorReason::DcResistanceMissing);
 
     // Single-winding inductor slot (no turnsRatios in the seed) realized by an `inductor` entry.
     json ind = json::parse(R"({
@@ -147,10 +152,8 @@ TEST_CASE("MAS mas_to_cias DATASHEET origin (ABT #170)", "[mas]") {
         "inputs": { "designRequirements": {
             "magnetizingInductance": { "nominal": 90e-6 } } }
     })");
-    json ileaf = MAS::mas_to_cias(ind, real);
-    CHECK_MSG(ileaf.at("ports").size() == 2, "datasheet inductor: 2 terminals");
-    CHECK_MSG(atom_dr(ileaf).at("magnetizingInductance").at("nominal") == 100e-6,
-              "datasheet inductor: L from datasheetInfo");
+    // Was: lowered, 2 terminals, L 100 uH from datasheetInfo.
+    CHECK(refusal([&] { MAS::mas_to_cias(ind, real); }) == MAS::MasErrorReason::DcResistanceMissing);
 
     // Wrong-shape data throws: no qualifying entry, ratio-count mismatch, missing inductance.
     json cmcOnly = xfmr;
@@ -171,13 +174,12 @@ TEST_CASE("MAS mas_to_cias DATASHEET origin (ABT #170)", "[mas]") {
           "turnsRatios": [ { "nominal": 4.0 }, { "nominal": 4.0 } ], "leakageInductance": { "maximum": 6e-6 } },
         { "subtype": "transformer", "name": "auxiliary windings open", "inductance": { "nominal": 3e-4 },
           "turnsRatios": [ { "nominal": 4.0 } ], "leakageInductance": { "maximum": 6e-6 } } ])");
-    json oneSec = MAS::mas_to_cias(flyback, real);
-    CHECK_MSG(atom_dr(oneSec).at("turnsRatios").size() == 1, "1-secondary circuit binds the auxiliary-open wiring");
+    // Was: lowered; the 1-secondary circuit bound the auxiliary-open wiring (1 ratio), the 2-secondary circuit the
+    // all-windings wiring (2 ratios). Neither entry states dcResistances: refused once the wiring is selected.
+    CHECK(refusal([&] { MAS::mas_to_cias(flyback, real); }) == MAS::MasErrorReason::DcResistanceMissing);
     json twoSec = flyback;
     twoSec["inputs"]["designRequirements"]["turnsRatios"] = json::array({ json{{"nominal", 4.0}}, json{{"nominal", 4.0}} });
-    json twoLeaf = MAS::mas_to_cias(twoSec, real);
-    CHECK_MSG(atom_dr(twoLeaf).at("turnsRatios").size() == 2,
-              "2-secondary circuit binds the all-windings wiring");
+    CHECK(refusal([&] { MAS::mas_to_cias(twoSec, real); }) == MAS::MasErrorReason::DcResistanceMissing);
     json threeSec = flyback;
     threeSec["inputs"]["designRequirements"]["turnsRatios"] =
         json::array({ json{{"nominal", 4.0}}, json{{"nominal", 4.0}}, json{{"nominal", 4.0}} });
@@ -274,4 +276,58 @@ TEST_CASE("MAS mas_to_cias refusals carry a reason enum", "[mas][typed]") {
     json noMag = xfmr;
     noMag.erase("magnetic");
     check_reason(expect_mas_error([&] { MAS::mas_to_cias(noMag, real); }), R::MissingField, "magnetic");
+}
+
+// ABT #3021 (WP0 A part 2): DATASHEET winding resistance and leakage on a real part. Würth Elektronik 7508110100
+// (MID-OLPI flyback transformer) as TAS holds it (TAS/data/magnetics.ndjson, verbatim, 2026-12-07): L 2.64 mH,
+// ratio 11.077, dcResistances 5.0 / 0.04 Ohm, leakage 50 uH max, provenance "valuesReadFromSource" from the WE
+// datasheet https://www.we-online.com/components/products/datasheet/7508110100.pdf and the Midcom transformer
+// selector. A bound catalogue record carries no inputs: its winding count is the circuit's wiring (1 secondary).
+static const char* k7508110100 = R"JSON({"magnetic":{"manufacturerInfo":{"name":"Würth Elektronik","reference":"7508110100","status":"production","datasheetUrl":"https://www.we-online.com/components/products/datasheet/7508110100.pdf","family":"MID-OLPI","datasheetInfo":{"part":{"insulationGrade":"reinforced","numberOfWindings":2},"electrical":[{"subtype":"transformer","inductance":{"nominal":0.00264},"turnsRatios":[{"nominal":11.076923076923077}],"dcResistances":[{"nominal":5.0},{"nominal":0.04}],"leakageInductance":{"maximum":4.9999999999999996e-05},"saturationCurrentPeak":0.35000000000000003,"saturationCurrents":[{"percentInductanceDrop":20.0,"current":0.35000000000000003}],"insulationTestVoltageAC":4500,"ratedVoltageAC":282}],"mechanical":{"mounting":"tht","length":{"nominal":0.02032},"width":{"nominal":0.02438},"height":{"nominal":0.016}},"provenance":[{"source":"manufacturerDatabase","sourceName":"Würth Elektronik Midcom Smart Transformer Selector","retrievedDate":"2026-09-13","verification":"valuesReadFromSource","verificationDate":"2026-09-13","fields":["electrical.inductance","electrical.leakageInductance","electrical.dcResistances","electrical.insulationTestVoltageAC","electrical.ratedVoltageAC","part.insulationGrade","mechanical"]},{"source":"derived","retrievedDate":"2026-09-13","fields":["electrical.turnsRatios","electrical.dcResistances","electrical.name","part.numberOfWindings"],"derivation":"windings from the transformer selector winding sections"},{"source":"manufacturerDatasheet","sourceUrl":"https://www.we-online.com/components/products/datasheet/7508110100.pdf","retrievedDate":"2026-09-13","verification":"valuesReadFromSource","verificationDate":"2026-09-13","verificationMethod":"ISAT at |dL/L| < 20 %","fields":["electrical.saturationCurrentPeak","electrical.saturationCurrents"]},{"source":"manufacturerDatasheet","sourceUrl":"https://www.we-online.com/components/products/datasheet/7508110100.pdf","retrievedDate":"2026-09-13","verification":"valuesReadFromSource","verificationDate":"2026-09-13","fields":["electrical.inductance","electrical.leakageInductance","electrical.dcResistances"]},{"source":"manufacturerDatabase","sourceName":"Würth Elektronik database","sourceUrl":"https://www.we-online.com/components/products/datasheet/7508110100.pdf","retrievedDate":"2026-08-01","retracted":true,"retractionReason":"superseded by Würth Elektronik Midcom Smart Transformer Selector"}]}}}})JSON";
+
+TEST_CASE("MAS DATASHEET WE 7508110100 -> L + ratio + leakage + one series R per winding", "[mas][wp0a2]") {
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    const json rec = json::parse(k7508110100);
+    json leaf = MAS::mas_to_cias(rec, real, "T1", 1);
+    CHECK(leaf.at("ports").size() == 4);
+    REQUIRE(leaf.at("components").size() == 3);   // T + Rpri + Rsec1
+    const json& dr = atom_dr(leaf);
+    CHECK(dr.at("magnetizingInductance").at("nominal") == 0.00264);
+    CHECK(dr.at("turnsRatios").at(0).at("nominal") == 11.076923076923077);
+    CHECK(dr.at("leakageInductance").at(0).at("nominal") == 4.9999999999999996e-05);   // the stated maximum
+    auto r_of = [&](const char* n) {
+        for (const auto& c : leaf.at("components"))
+            if (c.at("name") == n) return c.at("data").at("inputs").at("designRequirements").at("resistance")
+                                          .at("nominal").get<double>();
+        return -1.0;
+    };
+    CHECK(r_of("Rpri") == 5.0);
+    CHECK(r_of("Rsec1") == 0.04);
+}
+
+TEST_CASE("MAS DATASHEET DCR / leakage refusals carry a reason enum", "[mas][wp0a2][typed]") {
+    // TEST INPUTS on the 7508110100 record: one field removed each.
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    auto without = [](const char* key) {
+        json d = json::parse(k7508110100);
+        d["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"][0].erase(key);
+        return d;
+    };
+    auto fields = [&](const json& d) -> std::optional<std::vector<std::string>> {
+        try { MAS::mas_to_cias(d, real, "T1", 1); } catch (const MAS::MasConversionError& e) { return e.fields(); }
+        catch (const std::exception&) {}
+        return std::nullopt;
+    };
+    const json noDcr = without("dcResistances");
+    CHECK(refusal([&] { MAS::mas_to_cias(noDcr, real, "T1", 1); }) == MAS::MasErrorReason::DcResistanceMissing);
+    CHECK(fields(noDcr) == std::vector<std::string>{"dcResistances"});
+    const json noLeak = without("leakageInductance");
+    CHECK(refusal([&] { MAS::mas_to_cias(noLeak, real, "T1", 1); }) == MAS::MasErrorReason::LeakageMissing);
+    CHECK(fields(noLeak) == std::vector<std::string>{"leakageInductance"});
+    // REQUIREMENTS is unchanged: no leakage stated -> the field is omitted (k = 1, proposal §5.2), no DCR.
+    json seed = json::parse(R"({ "magnetic": {}, "inputs": { "designRequirements": {
+        "magnetizingInductance": { "nominal": 1e-3 }, "turnsRatios": [ { "nominal": 4.0 } ] } } })");
+    json ideal = MAS::mas_to_cias(seed, Fidelity(Fidelity::Origin::REQUIREMENTS));
+    CHECK(ideal.at("components").size() == 1);
+    CHECK_FALSE(atom_dr(ideal).contains("leakageInductance"));
 }
