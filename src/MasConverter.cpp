@@ -46,7 +46,8 @@ const json& select_datasheet_electrical(const json& electrical, size_t nsec,
     std::vector<const json*> hits;
     for (const auto& e : electrical) {
         if (!e.is_object() || !e.contains("subtype") || !e.at("subtype").is_string())
-            throw std::runtime_error("MAS DATASHEET: malformed datasheetInfo.electrical entry of '" +
+            throw MasConversionError(MasErrorReason::MissingField, {"manufacturerInfo.datasheetInfo.electrical.subtype"},
+                                     "MAS DATASHEET: malformed datasheetInfo.electrical entry of '" +
                                      name + "' (missing subtype discriminator)");
         const std::string st = e.at("subtype").get<std::string>();
         // A common-mode choke is a coupled multi-winding part too (one winding per line, ABT #2705): it realises a
@@ -151,7 +152,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
                     const LeakageOf& leakageOf) {
     const json& mag = peas.at("magnetic");
     if (!mag.contains("manufacturerInfo") || !mag.at("manufacturerInfo").is_object())
-        throw std::runtime_error("MAS DATASHEET: magnetic.manufacturerInfo missing on '" + name +
+        throw MasConversionError(MasErrorReason::MissingField, {"manufacturerInfo"}, "MAS DATASHEET: magnetic.manufacturerInfo missing on '" + name +
                                  "' (a DATASHEET magnetic must be a bound catalog part; a designed "
                                  "core+coil magnetic needs the MKF_MODEL subcircuit export instead)");
     const json& mi = mag.at("manufacturerInfo");
@@ -160,7 +161,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
         // core/coil + manufacturerInfo but no catalog datasheet) bound into the slot. Its real model
         // is the MKF-exported SPICE subcircuit, not a datasheet — point the user at the two ways out.
         const bool designed = mag.contains("core") || mag.contains("coil");
-        throw std::runtime_error(
+        throw MasConversionError(MasErrorReason::MissingField, {"manufacturerInfo.datasheetInfo"},
             "MAS DATASHEET: manufacturerInfo.datasheetInfo missing on '" + name + "'" +
             (designed ? " — this is a designed (OpenMagnetics/MKF) magnetic, not a catalog part. "
                         "Re-export it with its SPICE subcircuit (the component's outputs."
@@ -170,7 +171,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
     }
     const json& di = mi.at("datasheetInfo");
     if (!di.contains("electrical") || !di.at("electrical").is_array() || di.at("electrical").empty())
-        throw std::runtime_error("MAS DATASHEET: datasheetInfo.electrical missing/empty on '" + name + "'");
+        throw MasConversionError(MasErrorReason::MissingField, {"manufacturerInfo.datasheetInfo.electrical"}, "MAS DATASHEET: datasheetInfo.electrical missing/empty on '" + name + "'");
 
     const json& e = select_datasheet_electrical(di.at("electrical"), nsec, name);
     const std::string subtype = e.at("subtype").get<std::string>();
@@ -178,7 +179,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
     // Per-winding (coupledInductor) / magnetizing (transformer) / plain (inductor) inductance —
     // the one datasheet value every variant states in `inductance`.
     if (!e.contains("inductance") || e.at("inductance").is_null())
-        throw std::runtime_error("MAS DATASHEET: " + subtype + " entry of '" + name +
+        throw MasConversionError(MasErrorReason::MissingField, {"inductance"}, "MAS DATASHEET: " + subtype + " entry of '" + name +
                                  "' has no inductance");
     const double lp = PEAS::resolve_dimensional_values(e.at("inductance"));
     dcr = winding_resistances(e, nsec, subtype, name);
@@ -259,7 +260,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
         for (const auto& tr : e.at("turnsRatios"))
             ratios.push_back(PEAS::resolve_dimensional_values(tr));
         if (ratios.size() != nsec)
-            throw std::runtime_error("MAS DATASHEET: '" + name + "' datasheet states " +
+            throw MasConversionError(MasErrorReason::WindingMismatch, {"turnsRatios"}, "MAS DATASHEET: '" + name + "' datasheet states " +
                                      std::to_string(ratios.size()) + " turns ratio(s) but the circuit "
                                      "is wired for " + std::to_string(nsec) + " secondary winding(s)");
     } else if (nsec == 0) {
@@ -267,7 +268,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
     } else if (subtype == "coupledInductor") {
         ratios.assign(nsec, 1.0);
     } else {
-        throw std::runtime_error("MAS DATASHEET: transformer entry of '" + name +
+        throw MasConversionError(MasErrorReason::MissingField, {"turnsRatios"}, "MAS DATASHEET: transformer entry of '" + name +
                                  "' states no turnsRatios for a " + std::to_string(nsec) +
                                  "-secondary winding");
     }
@@ -284,7 +285,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
         } else if (e.contains("couplingCoefficient") && e.at("couplingCoefficient").is_number()) {
             const double k = e.at("couplingCoefficient").get<double>();
             if (!(k > 0.0 && k <= 1.0))
-                throw std::runtime_error("MAS DATASHEET: couplingCoefficient " + std::to_string(k) +
+                throw MasConversionError(MasErrorReason::LeakageInvalid, {"couplingCoefficient"}, "MAS DATASHEET: couplingCoefficient " + std::to_string(k) +
                                          " of '" + name + "' outside (0, 1]");
             leakage = json::array();
             for (size_t i = 0; i < nsec; ++i) leakage.push_back(json{{"nominal", lp * (1.0 - k * k)}});
@@ -376,7 +377,7 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
         if (!peas.contains("magnetic") || !peas.at("magnetic").is_object()
             || !peas.contains("outputs") || !peas.at("outputs").is_object()
             || !peas.at("outputs").contains("spiceSubcircuit"))
-            throw std::runtime_error("MAS MKF_MODEL: outputs.spiceSubcircuit missing "
+            throw MasConversionError(MasErrorReason::MissingField, {"outputs.spiceSubcircuit"}, "MAS MKF_MODEL: outputs.spiceSubcircuit missing "
                                      "(bind step must run MKF export_magnetic_as_subcircuit)");
         json ratios = json::array();
         for (double n : turnsRatios) ratios.push_back(json{{"nominal", n}});
@@ -385,7 +386,7 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
         atomData["inputs"]["designRequirements"]["turnsRatios"] = ratios;
     } else if (fidelity.origin == Origin::DATASHEET) {
         if (!peas.contains("magnetic") || !peas.at("magnetic").is_object())
-            throw std::runtime_error("MAS DATASHEET: 'magnetic' component missing from PEAS document");
+            throw MasConversionError(MasErrorReason::MissingField, {"magnetic"}, "MAS DATASHEET: 'magnetic' component missing from PEAS document");
         atomData = datasheet_atom(peas, nsec, name, dcr, leakageOf);
     } else {
         auto dr = peas.at("inputs").at("designRequirements").get<DesignRequirements>();
@@ -410,7 +411,8 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
     // the winding's start port and the winding: port <w>_start -> R<w> -> T.<w>_start.
     if (!dcr.empty()) {
         if (dcr.size() != nsec + 1)
-            throw std::logic_error("MAS: winding resistance count does not match the winding count");
+            throw MasConversionError(MasErrorReason::DcResistanceCountMismatch, {"dcResistances"},
+                                     "MAS: winding resistance count does not match the winding count");
         auto winding = [](size_t w) { return w == 0 ? std::string("primary") : "secondary" + std::to_string(w); };
         for (size_t w = 0; w <= nsec; ++w) {
             const std::string start = winding(w) + "_start";

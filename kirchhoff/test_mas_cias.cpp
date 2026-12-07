@@ -3,6 +3,8 @@
 #include "Fidelity.hpp"
 #include <nlohmann/json.hpp>
 #include <cmath>
+#include <functional>
+#include <optional>
 #include <iostream>
 
 using nlohmann::json;
@@ -187,4 +189,89 @@ TEST_CASE("MAS mas_to_cias DATASHEET origin (ABT #170)", "[mas]") {
     json noL = xfmr;
     noL["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"][0].erase("inductance");
     CHECK_THROWS_MSG(MAS::mas_to_cias(noL, real), "missing inductance throws");
+}
+
+// WP0 A: every refusal of mas_to_cias carries a reason enum (and the field it names); the assertions are on
+// the enum, never on the message text.
+namespace {
+// Non-aborting: a call that does not throw a MasConversionError fails its own CHECK and the test case goes on,
+// so every refusal below is checked on its own.
+template <class F>
+std::optional<MAS::MasConversionError> expect_mas_error(F&& f) {
+    try {
+        f();
+    } catch (const MAS::MasConversionError& e) {
+        return e;
+    } catch (const std::exception&) {
+        return std::nullopt;   // an untyped refusal fails the CHECK on the reason, not the whole test case
+    }
+    return std::nullopt;
+}
+void check_reason(const std::optional<MAS::MasConversionError>& e, MAS::MasErrorReason reason,
+                  const std::string& field) {
+    CHECK(e.has_value());
+    if (!e) return;
+    CHECK(e->reason() == reason);
+    CHECK(e->fields() == std::vector<std::string>{field});
+}
+} // namespace
+
+TEST_CASE("MAS mas_to_cias refusals carry a reason enum", "[mas][typed]") {
+    using R = MAS::MasErrorReason;
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    const json xfmr = json::parse(R"({
+        "magnetic": { "manufacturerInfo": { "name": "ACME", "datasheetInfo": {
+            "part": { "partNumber": "X-1" },
+            "electrical": [ { "subtype": "transformer",
+                              "inductance": { "nominal": 2e-3 },
+                              "turnsRatios": [ { "nominal": 5.0 } ],
+                              "leakageInductance": { "nominal": 8e-6 } } ] } } },
+        "inputs": { "designRequirements": {
+            "magnetizingInductance": { "nominal": 1e-3 },
+            "turnsRatios": [ { "nominal": 4.0 } ] } }
+    })");
+    auto with_entry = [&](const std::function<void(json&)>& edit) {
+        json d = xfmr;
+        edit(d["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"][0]);
+        return d;
+    };
+
+    json noSubtype = with_entry([](json& e) { e.erase("subtype"); });
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noSubtype, real); }), R::MissingField,
+                 "manufacturerInfo.datasheetInfo.electrical.subtype");
+
+    json noMfr = xfmr;
+    noMfr["magnetic"] = json::object();
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noMfr, real); }), R::MissingField, "manufacturerInfo");
+
+    json noDs = xfmr;
+    noDs["magnetic"]["manufacturerInfo"].erase("datasheetInfo");
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noDs, real); }), R::MissingField,
+                 "manufacturerInfo.datasheetInfo");
+
+    json noElec = xfmr;
+    noElec["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"] = json::array();
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noElec, real); }), R::MissingField,
+                 "manufacturerInfo.datasheetInfo.electrical");
+
+    json noL = with_entry([](json& e) { e.erase("inductance"); });
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noL, real); }), R::MissingField, "inductance");
+
+    json twoRatios = with_entry([](json& e) {
+        e["turnsRatios"] = json::array({json{{"nominal", 5.0}}, json{{"nominal", 2.0}}});
+    });
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(twoRatios, real); }), R::WindingMismatch, "turnsRatios");
+
+    json noRatios = with_entry([](json& e) { e.erase("turnsRatios"); });
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noRatios, real); }), R::MissingField, "turnsRatios");
+
+    json badK = with_entry([](json& e) { e.erase("leakageInductance"); e["couplingCoefficient"] = 1.5; });
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(badK, real); }), R::LeakageInvalid, "couplingCoefficient");
+
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(xfmr, Fidelity(Fidelity::Origin::MKF_MODEL)); }),
+                 R::MissingField, "outputs.spiceSubcircuit");
+
+    json noMag = xfmr;
+    noMag.erase("magnetic");
+    check_reason(expect_mas_error([&] { MAS::mas_to_cias(noMag, real); }), R::MissingField, "magnetic");
 }
