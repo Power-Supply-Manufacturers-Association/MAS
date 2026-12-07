@@ -7,6 +7,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <cmath>
 
 namespace MAS {
 
@@ -168,8 +169,66 @@ std::vector<double> winding_resistances(const json& e, size_t nsec, const std::s
     return r;
 }
 
+// The inductive region of a CMC entry's differentialModeImpedancePoints (MasConverter.hpp, DmInductiveRegion).
+DmInductiveRegion dm_inductive_region(const json& pts, const std::string& name) {
+    const std::vector<std::string> field = {"differentialModeImpedancePoints"};
+    if (!pts.is_array() || pts.size() < 2)
+        throw MasConversionError(MasErrorReason::DmImpedanceCurveInvalid, field,
+                                 "MAS DATASHEET: differentialModeImpedancePoints of '" + name + "' has fewer than two points");
+    std::vector<double> f, z;
+    for (const auto& p : pts) {
+        if (!p.is_object() || p.contains("current") || p.contains("winding"))
+            throw MasConversionError(MasErrorReason::DmImpedanceCurveInvalid, field,
+                                     "MAS DATASHEET: differentialModeImpedancePoints of '" + name + "' has a point "
+                                     "parameterised by current or winding; only a single curve is lowered");
+        if (!p.contains("frequency") || !p.at("frequency").is_number() || !p.contains("impedance")
+            || !p.at("impedance").is_object() || !p.at("impedance").contains("magnitude")
+            || !p.at("impedance").at("magnitude").is_number())
+            throw MasConversionError(MasErrorReason::DmImpedanceCurveInvalid, field,
+                                     "MAS DATASHEET: a differentialModeImpedancePoints point of '" + name +
+                                     "' states no frequency or impedance.magnitude");
+        f.push_back(p.at("frequency").get<double>());
+        z.push_back(p.at("impedance").at("magnitude").get<double>());
+        const size_t k = f.size() - 1;
+        if (!std::isfinite(f[k]) || !(f[k] > 0.0) || !std::isfinite(z[k]) || !(z[k] > 0.0)
+            || (k > 0 && !(f[k] > f[k - 1])))
+            throw MasConversionError(MasErrorReason::DmImpedanceCurveInvalid, field,
+                                     "MAS DATASHEET: differentialModeImpedancePoints of '" + name + "' needs "
+                                     "strictly ascending frequencies > 0 and magnitudes > 0 (point " +
+                                     std::to_string(k) + ")");
+    }
+    // Runs of consecutive inductive segments; segment k joins points k and k+1.
+    bool found = false;
+    size_t bestFirst = 0, bestLast = 0;
+    double bestDecades = 0.0;
+    size_t k = 0;
+    const size_t nseg = f.size() - 1;
+    auto inductive = [&](size_t s) {
+        const double slope = std::log10(z[s + 1] / z[s]) / std::log10(f[s + 1] / f[s]);
+        return slope >= DM_INDUCTIVE_SLOPE_MIN && slope <= DM_INDUCTIVE_SLOPE_MAX;
+    };
+    while (k < nseg) {
+        if (!inductive(k)) { ++k; continue; }
+        size_t last = k;
+        while (last + 1 < nseg && inductive(last + 1)) ++last;
+        const double decades = std::log10(f[last + 1] / f[k]);
+        if (!found || decades > bestDecades) { found = true; bestDecades = decades; bestFirst = k; bestLast = last + 1; }
+        k = last + 1;
+    }
+    if (!found || bestDecades < DM_INDUCTIVE_REGION_MIN_DECADES)
+        throw MasConversionError(MasErrorReason::DmImpedanceNotInductive, field,
+                                 "MAS DATASHEET: differentialModeImpedancePoints of '" + name + "' has no region "
+                                 "rising at about 20 dB/decade over at least " +
+                                 std::to_string(DM_INDUCTIVE_REGION_MIN_DECADES) + " decade");
+    constexpr double PI = 3.14159265358979323846;
+    double sum = 0.0;
+    for (size_t i = bestFirst; i <= bestLast; ++i) sum += z[i] / (2.0 * PI * f[i]);
+    const size_t n = bestLast - bestFirst + 1;
+    return DmInductiveRegion{f[bestFirst], f[bestLast], n, sum / static_cast<double>(n)};
+}
+
 json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std::vector<double>& dcr,
-                    const LeakageOf& leakageOf) {
+                    const LeakageOf& leakageOf, MasLowering& out) {
     const json& mag = peas.at("magnetic");
     if (!mag.contains("manufacturerInfo") || !mag.at("manufacturerInfo").is_object())
         throw MasConversionError(MasErrorReason::MissingField, {"manufacturerInfo"}, "MAS DATASHEET: magnetic.manufacturerInfo missing on '" + name +
@@ -227,6 +286,21 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
         }
         const std::vector<double> ratios(nsec, 1.0);
         json leakage = json::array();
+        // A total differential-mode inductance ldm (stated, or read from the DM impedance curve) -> the carried
+        // primary-referred leakage (see the stated-leakage comment below for the relation).
+        auto dm_to_leakage = [&](double ldm, const std::string& field) {
+            if (nsec != 1)
+                throw MasConversionError(MasErrorReason::MultiLineLeakageUnmapped, {field},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' states a differential-"
+                                         "mode inductance for " + std::to_string(nsec + 1) + " lines; the "
+                                         "pairwise mapping is defined for two lines only");
+            if (!(ldm > 0.0) || !(ldm < 2.0 * lp))
+                throw MasConversionError(MasErrorReason::LeakageInvalid, {field},
+                                         "MAS DATASHEET: common-mode choke '" + name + "' has a differential-"
+                                         "mode inductance that is not in (0, 2*L_cm)");
+            const double k = 1.0 - 0.5 * ldm / lp;
+            return lp * (1.0 - k * k);
+        };
         if (e.contains("leakageInductance") && !e.at("leakageInductance").is_null()) {
             // A stated CMC leakageInductance is the TOTAL differential-mode inductance: both lines in series,
             // windings opposed (Alf 2026-12-01, round 3). In the coupled model L1 = L2 = L, M = k*L, that series-
@@ -235,18 +309,16 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
             // Llk = Lp*(1 - k^2), from which it re-derives exactly this k, so that is the value carried.
             // Defined for a two-line choke only: with more lines the emitter couples secondary pairs as
             // k_i*k_j, which cannot keep every line pair at the stated DM inductance.
-            if (nsec != 1)
-                throw MasConversionError(MasErrorReason::MultiLineLeakageUnmapped, {"leakageInductance"},
-                                         "MAS DATASHEET: common-mode choke '" + name + "' states a differential-"
-                                         "mode leakageInductance for " + std::to_string(nsec + 1) + " lines; the "
-                                         "pairwise mapping is defined for two lines only");
             const double ldm = PEAS::resolve_dimensional_values(e.at("leakageInductance"));
-            if (!(ldm > 0.0) || !(ldm < 2.0 * lp))
-                throw MasConversionError(MasErrorReason::LeakageInvalid, {"leakageInductance"},
-                                         "MAS DATASHEET: common-mode choke '" + name + "' states a differential-"
-                                         "mode inductance that is not in (0, 2*L_cm)");
-            const double k = 1.0 - 0.5 * ldm / lp;
-            leakage.push_back(json{{"nominal", lp * (1.0 - k * k)}});
+            leakage.push_back(json{{"nominal", dm_to_leakage(ldm, "leakageInductance")}});
+            out.leakageSource = LeakageSource::STATED_LEAKAGE_INDUCTANCE;
+        } else if (e.contains("differentialModeImpedancePoints") && !e.at("differentialModeImpedancePoints").is_null()) {
+            // Alf 2026-12-08: the total differential-mode inductance read from the curve's inductive region
+            // (dm_inductive_region), carried exactly as a stated leakageInductance. No region -> refused.
+            const DmInductiveRegion region = dm_inductive_region(e.at("differentialModeImpedancePoints"), name);
+            leakage.push_back(json{{"nominal", dm_to_leakage(region.inductance, "differentialModeImpedancePoints")}});
+            out.leakageSource = LeakageSource::LEAKAGE_FROM_DM_IMPEDANCE;
+            out.dmRegion = region;
         } else {
             // No stated leakage: it is the caller's leakage provider's to compute (MKF / PyOpenMagnetics:
             // magnetic_autocomplete on the record's core + coil, then calculate_leakage_inductance). Kirchhoff
@@ -268,6 +340,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
                                              "(0, L_cm) for common-mode choke '" + name + "'");
                 leakage.push_back(json{{"nominal", v}});
             }
+            out.leakageSource = LeakageSource::LEAKAGE_PROVIDER;
         }
         dcr = winding_resistances(e, nsec, subtype, name);
         return make_magnetic_atom(lp, ratios, leakage);
@@ -305,6 +378,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
             const double llk = PEAS::resolve_dimensional_values(e.at("leakageInductance"));
             leakage = json::array();
             for (size_t i = 0; i < nsec; ++i) leakage.push_back(json{{"nominal", llk}});
+            out.leakageSource = LeakageSource::STATED_LEAKAGE_INDUCTANCE;
         } else if (e.contains("couplingCoefficient") && e.at("couplingCoefficient").is_number()) {
             const double k = e.at("couplingCoefficient").get<double>();
             if (!(k > 0.0 && k <= 1.0))
@@ -312,6 +386,7 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
                                          " of '" + name + "' outside (0, 1]");
             leakage = json::array();
             for (size_t i = 0; i < nsec; ++i) leakage.push_back(json{{"nominal", lp * (1.0 - k * k)}});
+            out.leakageSource = LeakageSource::COUPLING_COEFFICIENT;
         } else {
             throw MasConversionError(MasErrorReason::LeakageMissing, {"leakageInductance"},
                                      "MAS DATASHEET: " + subtype + " entry of '" + name + "' states neither "
@@ -334,6 +409,12 @@ json winding_net(const std::string& port, const std::string& comp, const std::st
 
 json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::string& name,
                  std::optional<size_t> wiredSecondaries, const LeakageOf& leakageOf) {
+    return mas_lower(peas, fidelity, name, wiredSecondaries, leakageOf).leaf;
+}
+
+MasLowering mas_lower(const json& peas, const PEAS::Fidelity& fidelity, const std::string& name,
+                      std::optional<size_t> wiredSecondaries, const LeakageOf& leakageOf) {
+    MasLowering out;
     using Origin = PEAS::Fidelity::Origin;
 
     // A bound catalogue record carries no inputs (catalogue records are not standalone PEAS documents): its
@@ -415,7 +496,7 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
     } else if (fidelity.origin == Origin::DATASHEET) {
         if (!peas.contains("magnetic") || !peas.at("magnetic").is_object())
             throw MasConversionError(MasErrorReason::MissingField, {"magnetic"}, "MAS DATASHEET: 'magnetic' component missing from PEAS document");
-        atomData = datasheet_atom(peas, nsec, name, dcr, leakageOf);
+        atomData = datasheet_atom(peas, nsec, name, dcr, leakageOf, out);
     } else {
         auto dr = peas.at("inputs").at("designRequirements").get<DesignRequirements>();
         const double lp = PEAS::resolve_dimensional_values(dr.get_magnetizing_inductance());
@@ -464,7 +545,8 @@ json mas_to_cias(const json& peas, const PEAS::Fidelity& fidelity, const std::st
     leaf["ports"] = ports;
     leaf["components"] = components;
     leaf["connections"] = connections;
-    return leaf;
+    out.leaf = std::move(leaf);
+    return out;
 }
 
 } // namespace MAS
