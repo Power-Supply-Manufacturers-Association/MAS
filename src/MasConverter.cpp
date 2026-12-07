@@ -119,7 +119,7 @@ const json& coil_windings(const json& mag, const std::string& name) {
 }
 
 // Winding resistance, one value per winding (primary, then secondary 1..nsec), from the entry's stated
-// dcResistances, each resolved with the PEAS resolver. Absent -> refused, DcResistanceMissing (ABT #3021: an unstated
+// dcResistance (inductor) or dcResistances (multi-winding subtypes), each resolved with the PEAS resolver. Absent -> refused, DcResistanceMissing (ABT #3021: an unstated
 // winding resistance is not zero; proposal §12.2 "DCR (missing -> refused, WP0)"). A
 // common-mode choke entry stating ONE value carries it for every line: the catalogue states CMC resistance per
 // line, and every CMC entry stating dcResistances (197 with a described coil, 2026-12-01) states exactly one.
@@ -127,6 +127,22 @@ const json& coil_windings(const json& mag, const std::string& name) {
 std::vector<double> winding_resistances(const json& e, size_t nsec, const std::string& subtype,
                                         const std::string& name) {
     std::vector<double> r;
+    // MAS schemas/magnetic.json: the one-winding `inductor` entry states its winding resistance as the single
+    // dimensionWithTolerance `dcResistance` (it has no `dcResistances`); transformer, coupledInductor and
+    // commonModeChoke entries state the per-winding array `dcResistances`. (chipBead / cableCore also state
+    // `dcResistance`, but select_datasheet_electrical never realises a converter slot with them.)
+    if (subtype == "inductor") {
+        if (!e.contains("dcResistance") || e.at("dcResistance").is_null())
+            throw MasConversionError(MasErrorReason::DcResistanceMissing, {"dcResistance"},
+                                     "MAS DATASHEET: inductor '" + name + "' states no dcResistance; an unstated "
+                                     "winding resistance is not zero, so the part cannot be lowered at DATASHEET "
+                                     "fidelity");
+        r.push_back(PEAS::resolve_dimensional_values(e.at("dcResistance")));
+        if (!(r[0] > 0.0))
+            throw MasConversionError(MasErrorReason::DcResistanceCountMismatch, {"dcResistance"},
+                                     "MAS DATASHEET: '" + name + "' states a non-positive winding resistance");
+        return r;
+    }
     if (!e.contains("dcResistances") || e.at("dcResistances").is_null())
         throw MasConversionError(MasErrorReason::DcResistanceMissing, {"dcResistances"},
                                  "MAS DATASHEET: '" + name + "' states no dcResistances; an unstated winding "

@@ -37,7 +37,8 @@ enum class MasErrorReason {
     LeakageInvalid,            // a stated or provided leakage cannot be realised (count, sign, >= the limit)
     MultiLineLeakageUnmapped,  // a stated CMC leakage on a choke with more than two lines (no pairwise mapping)
     DcResistanceCountMismatch, // dcResistances does not have one entry per winding
-    DcResistanceMissing,       // DATASHEET: the configuration entry states no dcResistances (unstated is not zero)
+    DcResistanceMissing,       // DATASHEET: the configuration entry states no winding resistance: no dcResistance
+                               // (inductor) / dcResistances (multi-winding subtypes); unstated is not zero
     LeakageMissing             // DATASHEET: a multi-winding (transformer / coupledInductor) entry states neither
                                // leakageInductance nor couplingCoefficient (unstated is not k = 1)
 };
@@ -57,9 +58,10 @@ private:
 // i = 1..n). Used ONLY for a bound catalogue record, which carries no inputs.designRequirements to state its
 // winding shape; a document with designRequirements takes the shape from its turnsRatios, as before.
 //
-// DATASHEET winding resistance: every stated dcResistances entry is rendered as a series R in its winding
-// (primary first, then secondary 1..n), so the leaf is then T + one R per winding.
-// A DATASHEET entry without dcResistances is refused (DcResistanceMissing); a transformer / coupledInductor entry
+// DATASHEET winding resistance: an inductor entry's dcResistance, or every stated dcResistances entry of a
+// multi-winding entry, is rendered as a series R in its winding (primary first, then secondary 1..n), so the
+// leaf is then T + one R per winding (MAS schemas/magnetic.json states the field per subtype).
+// A DATASHEET entry without its winding resistance is refused (DcResistanceMissing); a transformer / coupledInductor entry
 // with neither leakageInductance nor couplingCoefficient is refused (LeakageMissing). ABT #3021.
 //
 // leakageOf (ABT #2705, Alf 2026-12-01 round 3): the caller-injected leakage source for a common-mode choke that
