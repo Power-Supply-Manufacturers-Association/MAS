@@ -38,8 +38,8 @@ json make_magnetic_atom(double lp, const std::vector<double>& turnsRatios, const
 // The datasheetInfo.electrical configuration entry that realizes this leaf's winding shape.
 // `electrical` has one entry per connection configuration (subtype-discriminated oneOf); a converter
 // transformer/coupled-inductor slot (nsec > 0 secondaries) is realized by a `transformer` or
-// `coupledInductor` (or `commonModeChoke`, ABT #2705) entry, a single-winding slot by an `inductor` entry.
-// chipBead wirings are a different circuit role and never candidates here. When several entries qualify,
+// `coupledInductor` (or `commonModeChoke`, ABT #2705) entry, a single-winding slot by an `inductor` or `chipBead`
+// entry. When several entries qualify,
 // narrow by a matching stated turnsRatios count; still-ambiguous data throws (the bind step must
 // record which configuration was selected — no silent pick).
 const json& select_datasheet_electrical(const json& electrical, size_t nsec,
@@ -54,12 +54,12 @@ const json& select_datasheet_electrical(const json& electrical, size_t nsec,
         // A common-mode choke is a coupled multi-winding part too (one winding per line, ABT #2705): it realises a
         // slot wired with secondaries. Its circuit role (line filter) is the circuit's business, not this choice.
         const bool multi = (st == "transformer" || st == "coupledInductor" || st == "commonModeChoke");
-        if (nsec > 0 ? multi : st == "inductor") hits.push_back(&e);
+        if (nsec > 0 ? multi : (st == "inductor" || st == "chipBead")) hits.push_back(&e);
     }
     if (hits.empty())
         throw MasConversionError(MasErrorReason::WindingMismatch, {},
             "MAS DATASHEET: no " +
-            std::string(nsec > 0 ? "transformer, coupledInductor or commonModeChoke" : "inductor") +
+            std::string(nsec > 0 ? "transformer, coupledInductor or commonModeChoke" : "inductor or chipBead") +
             " entry in datasheetInfo.electrical of '" + name + "' (" +
             std::to_string(electrical.size()) + " configuration(s) present)");
     if (hits.size() > 1) {
@@ -120,7 +120,7 @@ const json& coil_windings(const json& mag, const std::string& name) {
 }
 
 // Winding resistance, one value per winding (primary, then secondary 1..nsec), from the entry's stated
-// dcResistance (inductor) or dcResistances (multi-winding subtypes), each resolved with the PEAS resolver. Absent -> refused, DcResistanceMissing (ABT #3021: an unstated
+// dcResistance (inductor, chipBead) or dcResistances (multi-winding subtypes), each resolved with the PEAS resolver. Absent -> refused, DcResistanceMissing (ABT #3021: an unstated
 // winding resistance is not zero; proposal §12.2 "DCR (missing -> refused, WP0)"). A
 // common-mode choke entry stating ONE value carries it for every line: the catalogue states CMC resistance per
 // line, and every CMC entry stating dcResistances (197 with a described coil, 2026-12-01) states exactly one.
@@ -128,14 +128,14 @@ const json& coil_windings(const json& mag, const std::string& name) {
 std::vector<double> winding_resistances(const json& e, size_t nsec, const std::string& subtype,
                                         const std::string& name) {
     std::vector<double> r;
-    // MAS schemas/magnetic.json: the one-winding `inductor` entry states its winding resistance as the single
-    // dimensionWithTolerance `dcResistance` (it has no `dcResistances`); transformer, coupledInductor and
-    // commonModeChoke entries state the per-winding array `dcResistances`. (chipBead / cableCore also state
-    // `dcResistance`, but select_datasheet_electrical never realises a converter slot with them.)
-    if (subtype == "inductor") {
+    // MAS schemas/magnetic.json: the one-winding `inductor` and `chipBead` entries state their winding resistance as the
+    // single dimensionWithTolerance `dcResistance` (they have no `dcResistances`); transformer, coupledInductor and
+    // commonModeChoke entries state the per-winding array `dcResistances`. (cableCore also states `dcResistance`, but
+    // select_datasheet_electrical never realises a converter slot with it.)
+    if (subtype == "inductor" || subtype == "chipBead") {
         if (!e.contains("dcResistance") || e.at("dcResistance").is_null())
             throw MasConversionError(MasErrorReason::DcResistanceMissing, {"dcResistance"},
-                                     "MAS DATASHEET: inductor '" + name + "' states no dcResistance; an unstated "
+                                     "MAS DATASHEET: " + subtype + " '" + name + "' states no dcResistance; an unstated "
                                      "winding resistance is not zero, so the part cannot be lowered at DATASHEET "
                                      "fidelity");
         r.push_back(PEAS::resolve_dimensional_values(e.at("dcResistance")));
@@ -227,6 +227,225 @@ DmInductiveRegion dm_inductive_region(const json& pts, const std::string& name) 
     return DmInductiveRegion{f[bestFirst], f[bestLast], n, sum / static_cast<double>(n)};
 }
 
+// The maker's R(f) and X(f) of a chip bead at the frequencies both curves state, up to the peak of |Z|.
+struct BeadCurve {
+    std::vector<double> f, r, x;      // [Hz], [ohm], [ohm]
+    double curveFrequencyMax;         // [Hz] last common frequency, before the cut at the peak
+};
+
+// One of the two curves as (frequency, value) pairs: strictly ascending, not parameterised.
+std::vector<std::pair<double, double>> bead_points(const json& e, const std::string& field, const std::string& key,
+                                                   const std::string& name) {
+    const json& pts = e.at(field);
+    if (!pts.is_array())
+        throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {field},
+                                 "MAS DATASHEET: " + field + " of chip bead '" + name + "' is not an array");
+    std::vector<std::pair<double, double>> out;
+    for (const auto& p : pts) {
+        if (!p.is_object() || p.contains("current") || p.contains("winding"))
+            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {field},
+                                     "MAS DATASHEET: " + field + " of chip bead '" + name + "' has a point "
+                                     "parameterised by current or winding; only a single curve is fitted");
+        if (!p.contains("frequency") || !p.at("frequency").is_number() || !p.contains(key) || !p.at(key).is_number())
+            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {field},
+                                     "MAS DATASHEET: a " + field + " point of chip bead '" + name +
+                                     "' states no frequency or " + key);
+        const double f = p.at("frequency").get<double>();
+        const double v = p.at(key).get<double>();
+        if (!std::isfinite(f) || !(f > 0.0) || !std::isfinite(v) || (!out.empty() && !(f > out.back().first)))
+            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {field},
+                                     "MAS DATASHEET: " + field + " of chip bead '" + name + "' needs strictly ascending "
+                                     "frequencies > 0 and finite values (point " + std::to_string(out.size()) + ")");
+        out.emplace_back(f, v);
+    }
+    return out;
+}
+
+BeadCurve bead_curve(const json& e, const std::string& name) {
+    auto count = [&](const char* field) -> size_t {
+        return e.contains(field) && e.at(field).is_array() ? e.at(field).size() : 0;
+    };
+    const size_t nr = count("resistancePoints"), nx = count("reactancePoints"), nz = count("impedancePoints");
+    if (nr == 0 && nx == 0) {
+        if (nz == 0)
+            throw MasConversionError(MasErrorReason::MissingField, {"resistancePoints", "reactancePoints"},
+                                     "MAS DATASHEET: chip bead '" + name + "' states no impedance");
+        if (nz == 1)
+            throw MasConversionError(MasErrorReason::BeadSingleImpedancePoint, {"resistancePoints", "reactancePoints"},
+                                     "MAS DATASHEET: chip bead '" + name + "' states its impedance at one frequency only; "
+                                     "its model needs the resistance and reactance curves");
+        throw MasConversionError(MasErrorReason::BeadImpedanceMagnitudeOnly, {"resistancePoints", "reactancePoints"},
+                                 "MAS DATASHEET: chip bead '" + name + "' states |Z| at " + std::to_string(nz) +
+                                 " frequencies but not its resistance and reactance, so its inductance and its loss "
+                                 "cannot be told apart");
+    }
+    if (nr == 0 || nx == 0)
+        throw MasConversionError(MasErrorReason::MissingField, {nr == 0 ? "resistancePoints" : "reactancePoints"},
+                                 "MAS DATASHEET: chip bead '" + name + "' states only one of its resistance and "
+                                 "reactance curves");
+    const auto r = bead_points(e, "resistancePoints", "resistance", name);
+    const auto x = bead_points(e, "reactancePoints", "reactance", name);
+    // The frequencies both curves state (the two may have different grids): nothing is interpolated.
+    BeadCurve c{};
+    size_t peak = 0;
+    double zPeak = 0.0;
+    for (size_t i = 0, k = 0; i < r.size() && k < x.size();) {
+        if (r[i].first < x[k].first) { ++i; continue; }
+        if (x[k].first < r[i].first) { ++k; continue; }
+        if (r[i].second < 0.0)
+            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints"},
+                                     "MAS DATASHEET: chip bead '" + name + "' states a negative resistance");
+        const double z = std::hypot(r[i].second, x[k].second);
+        if (!(z > 0.0))
+            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
+                                     "MAS DATASHEET: chip bead '" + name + "' states a zero impedance");
+        c.f.push_back(r[i].first);
+        c.r.push_back(r[i].second);
+        c.x.push_back(x[k].second);
+        if (z > zPeak) { zPeak = z; peak = c.f.size() - 1; }
+        ++i; ++k;
+    }
+    if (!c.f.empty()) {
+        c.curveFrequencyMax = c.f.back();
+        c.f.resize(peak + 1);
+        c.r.resize(peak + 1);
+        c.x.resize(peak + 1);
+    }
+    if (c.f.size() < BEAD_FIT_MIN_POINTS)
+        throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
+                                 "MAS DATASHEET: chip bead '" + name + "' has " + std::to_string(c.f.size()) +
+                                 " frequencies with both a resistance and a reactance up to its |Z| peak; the fit needs " +
+                                 std::to_string(BEAD_FIT_MIN_POINTS));
+    return c;
+}
+
+// The fit described at ChipBeadModel (MasConverter.hpp). With s = j w, a section is R s/(s + p), p = R/L its corner
+// [rad/s]: linear in R once p is fixed, so for a pair of corners the best resistances are a two-variable non-negative
+// linear least-squares solution in closed form, and only the two corners are searched.
+ChipBeadModel fit_chip_bead(const BeadCurve& c, double rdc, const std::string& name) {
+    constexpr double PI = 3.14159265358979323846;
+    constexpr int GRID_PER_DECADE = 8;           // corner grid; the valley around the optimum is wider than one step
+    constexpr double CORNER_TOLERANCE = 1e-5;    // refinement ends at this step in ln(corner)
+    const size_t n = c.f.size();
+    std::vector<double> w(n), re(n), weight(n);
+    double total = 0.0;                          // the cost with no section at all
+    for (size_t i = 0; i < n; ++i) {
+        w[i] = 2.0 * PI * c.f[i];
+        re[i] = c.r[i] - rdc;
+        weight[i] = 1.0 / (c.r[i] * c.r[i] + c.x[i] * c.x[i]);
+        total += weight[i] * (re[i] * re[i] + c.x[i] * c.x[i]);
+    }
+    struct Column {                              // s/(s + p) on the curve, with its products
+        std::vector<double> re, im;
+        double self = 0.0, target = 0.0;
+    };
+    auto column = [&](double lnCorner) {
+        const double p = std::exp(lnCorner);
+        Column k;
+        k.re.resize(n);
+        k.im.resize(n);
+        for (size_t i = 0; i < n; ++i) {
+            const double d = 1.0 / (w[i] * w[i] + p * p);
+            k.re[i] = w[i] * w[i] * d;
+            k.im[i] = w[i] * p * d;
+            k.self += weight[i] * (k.re[i] * k.re[i] + k.im[i] * k.im[i]);
+            k.target += weight[i] * (k.re[i] * re[i] + k.im[i] * c.x[i]);
+        }
+        return k;
+    };
+    struct Best { double cost, r1, r2; };
+    auto solve = [&](const Column& a, const Column& b) {
+        double cross = 0.0;
+        for (size_t i = 0; i < n; ++i) cross += weight[i] * (a.re[i] * b.re[i] + a.im[i] * b.im[i]);
+        const double det = a.self * b.self - cross * cross;
+        if (det > 1e-13 * a.self * b.self) {     // below it the two columns are one to double precision
+            const double r1 = (a.target * b.self - b.target * cross) / det;
+            const double r2 = (b.target * a.self - a.target * cross) / det;
+            if (r1 > 0.0 && r2 > 0.0) return Best{total - r1 * a.target - r2 * b.target, r1, r2};
+        }
+        // The unconstrained solution has a negative element: the best non-negative one has that element at zero.
+        Best none{total, 0.0, 0.0};
+        const Best onlyA = a.target > 0.0 ? Best{total - a.target * a.target / a.self, a.target / a.self, 0.0} : none;
+        const Best onlyB = b.target > 0.0 ? Best{total - b.target * b.target / b.self, 0.0, b.target / b.self} : none;
+        return onlyA.cost <= onlyB.cost ? onlyA : onlyB;
+    };
+
+    const double lo = std::log(w.front()), hi = std::log(w.back());
+    const int steps = std::max(2, static_cast<int>(std::ceil((hi - lo) / std::log(10.0) * GRID_PER_DECADE)));
+    const double grid = (hi - lo) / steps;
+    auto corner = [&](int i) { return i == steps ? hi : lo + i * grid; };
+    std::vector<Column> columns;
+    for (int i = 0; i <= steps; ++i) columns.push_back(column(corner(i)));
+    std::vector<std::vector<Best>> table(steps + 1, std::vector<Best>(steps + 1, Best{total, 0.0, 0.0}));
+    for (int i = 0; i <= steps; ++i)
+        for (int k = i + 1; k <= steps; ++k) table[i][k] = solve(columns[i], columns[k]);
+    // The cost can have several valleys: each grid point no neighbour improves on is refined, and the lowest end wins.
+    // Pairs whose second section is zero all cost the same: only the first of such neighbours is refined.
+    auto valley = [&](int i, int k) {
+        for (int a = std::max(0, i - 1); a <= std::min(steps, i + 1); ++a)
+            for (int b = std::max(a + 1, k - 1); b <= std::min(steps, k + 1); ++b)
+                if (table[a][b].cost < table[i][k].cost
+                    || (table[a][b].cost == table[i][k].cost && std::make_pair(a, b) < std::make_pair(i, k)))
+                    return false;
+        return true;
+    };
+    Best best{total, 0.0, 0.0};
+    double q1 = lo, q2 = hi;
+    for (int i = 0; i <= steps; ++i)
+        for (int k = i + 1; k <= steps; ++k) {
+            if (!(table[i][k].cost < total) || !valley(i, k)) continue;
+            Best here = table[i][k];
+            double c1 = corner(i), c2 = corner(k);
+            for (double step = grid / 2.0; step > CORNER_TOLERANCE;) {
+                const double from1 = c1, from2 = c2;
+                bool moved = false;
+                for (int a = -1; a <= 1; ++a)
+                    for (int b = -1; b <= 1; ++b) {
+                        // A step over the edge stops on the edge: the corners are constrained to the fitted band.
+                        const double n1 = std::max(lo, from1 + a * step), n2 = std::min(hi, from2 + b * step);
+                        if ((n1 == from1 && n2 == from2) || !(n1 < n2)) continue;
+                        const Best t = solve(column(n1), column(n2));
+                        if (t.cost < here.cost) { here = t; c1 = n1; c2 = n2; moved = true; }
+                    }
+                if (!moved) step /= 2.0;
+            }
+            if (here.cost < best.cost) { best = here; q1 = c1; q2 = c2; }
+        }
+    if (!(best.r1 > 0.0) && !(best.r2 > 0.0))
+        throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
+                                 "MAS DATASHEET: no inductance parallel resistance follows the curve of chip bead '" +
+                                 name + "' (its impedance is no larger than its DC resistance, or capacitive)");
+
+    ChipBeadModel m{};
+    m.dcResistance = rdc;
+    m.points = n;
+    m.frequencyMin = c.f.front();
+    m.frequencyMax = c.f.back();
+    m.curveFrequencyMax = c.curveFrequencyMax;
+    m.cornersInsideCurve = true;
+    m.dcCurrentEffect = BeadDcCurrentEffect::NO_DC_CURRENT_EFFECT;
+    const std::pair<double, double> fitted[] = {{best.r1, q1}, {best.r2, q2}};
+    for (const auto& [r, q] : fitted) {
+        if (!(r > 0.0)) continue;
+        m.sections.push_back(ChipBeadSection{r / std::exp(q), r});
+        if (q == lo || q == hi) m.cornersInsideCurve = false;
+    }
+    double sum = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        double zr = rdc, zx = 0.0;
+        for (const auto& s : m.sections) {
+            const double xl = w[i] * s.inductance, d = s.resistance * s.resistance + xl * xl;
+            zr += s.resistance * xl * xl / d;
+            zx += s.resistance * s.resistance * xl / d;
+        }
+        const double error = std::fabs(std::hypot(zr, zx) / std::hypot(c.r[i], c.x[i]) - 1.0);
+        sum += error * error;
+        m.maxImpedanceError = std::max(m.maxImpedanceError, error);
+    }
+    m.rmsImpedanceError = std::sqrt(sum / static_cast<double>(n));
+    return m;
+}
+
 json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std::vector<double>& dcr,
                     const LeakageOf& leakageOf, MasLowering& out) {
     const json& mag = peas.at("magnetic");
@@ -254,6 +473,15 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
 
     const json& e = select_datasheet_electrical(di.at("electrical"), nsec, name);
     const std::string subtype = e.at("subtype").get<std::string>();
+
+    if (subtype == "chipBead") {
+        // A bead states no inductance: its model is fitted to its impedance curve. The atom carries the first
+        // section's inductance; mas_lower adds the section resistances and the second section.
+        const BeadCurve curve = bead_curve(e, name);
+        dcr = winding_resistances(e, nsec, subtype, name);
+        out.chipBead = fit_chip_bead(curve, dcr.at(0), name);
+        return make_magnetic_atom(out.chipBead->sections.at(0).inductance, {}, json());
+    }
 
     // Per-winding (coupledInductor) / magnetizing (transformer) / plain (inductor) inductance —
     // the one datasheet value every variant states in `inductance`.
@@ -516,6 +744,39 @@ MasLowering mas_lower(const json& peas, const PEAS::Fidelity& fidelity, const st
     json components = json::array();
     components.push_back(json{{"name", comp}, {"data", atomData}});
 
+    // Chip bead: T is the first section's inductance; its resistance goes across it, and the second section (T2 parallel
+    // Rbead2), when the fit has one, between T and the end port.
+    if (out.chipBead) {
+        auto endpoint = [](const std::string& component, const std::string& pin) {
+            return json{{"component", component}, {"pin", pin}};
+        };
+        auto resistor = [](double value) {
+            json r;
+            r["resistor"] = json::object();
+            r["inputs"]["designRequirements"]["resistance"]["nominal"] = value;
+            return r;
+        };
+        auto net = [&](const std::string& n) -> json& {
+            for (auto& c : connections)
+                if (c.at("name") == n) return c.at("endpoints");
+            throw std::logic_error("MAS chip bead: no net " + n);
+        };
+        const auto& sections = out.chipBead->sections;
+        components.push_back(json{{"name", "Rbead1"}, {"data", resistor(sections.at(0).resistance)}});
+        net("primary_start").push_back(endpoint("Rbead1", "1"));
+        if (sections.size() == 1) {
+            net("primary_end").push_back(endpoint("Rbead1", "2"));
+        } else {
+            components.push_back(json{{"name", "T2"}, {"data", make_magnetic_atom(sections.at(1).inductance, {}, json())}});
+            components.push_back(json{{"name", "Rbead2"}, {"data", resistor(sections.at(1).resistance)}});
+            json& end = net("primary_end");
+            end = json::array({endpoint("T2", "primary_end"), endpoint("Rbead2", "2"), json{{"port", "primary_end"}}});
+            connections.push_back(json{{"name", "bead_mid"}, {"endpoints", json::array({
+                endpoint(comp, "primary_end"), endpoint("Rbead1", "2"),
+                endpoint("T2", "primary_start"), endpoint("Rbead2", "1")})}});
+        }
+    }
+
     // DATASHEET winding resistance (Alf 2026-12-01): each stated dcResistances value becomes a series R between
     // the winding's start port and the winding: port <w>_start -> R<w> -> T.<w>_start.
     if (!dcr.empty()) {
@@ -530,13 +791,15 @@ MasLowering mas_lower(const json& peas, const PEAS::Fidelity& fidelity, const st
             r["resistor"] = json::object();
             r["inputs"]["designRequirements"]["resistance"]["nominal"] = dcr[w];
             components.push_back(json{{"name", rname}, {"data", r}});
+            json inner = json::array({json{{"component", rname}, {"pin", "2"}}});   // the start net's component pins
             for (auto& c : connections)
                 if (c.at("name") == start) {
+                    for (const auto& ep : c.at("endpoints"))
+                        if (ep.contains("component")) inner.push_back(ep);
                     c = json{{"name", start}, {"endpoints", json::array({
                         json{{"component", rname}, {"pin", "1"}}, json{{"port", start}}})}};
                 }
-            connections.push_back(json{{"name", start + "_dcr"}, {"endpoints", json::array({
-                json{{"component", rname}, {"pin", "2"}}, json{{"component", comp}, {"pin", start}}})}});
+            connections.push_back(json{{"name", start + "_dcr"}, {"endpoints", inner}});
         }
     }
 

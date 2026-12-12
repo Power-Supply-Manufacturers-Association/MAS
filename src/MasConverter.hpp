@@ -38,13 +38,19 @@ enum class MasErrorReason {
     MultiLineLeakageUnmapped,  // a stated CMC leakage on a choke with more than two lines (no pairwise mapping)
     DcResistanceCountMismatch, // dcResistances does not have one entry per winding
     DcResistanceMissing,       // DATASHEET: the configuration entry states no winding resistance: no dcResistance
-                               // (inductor) / dcResistances (multi-winding subtypes); unstated is not zero
+                               // (inductor, chipBead) / dcResistances (multi-winding subtypes); unstated is not zero
     LeakageMissing,            // DATASHEET: a multi-winding (transformer / coupledInductor) entry states neither
                                // leakageInductance nor couplingCoefficient (unstated is not k = 1)
     DmImpedanceCurveInvalid,   // differentialModeImpedancePoints cannot be read: frequencies not strictly ascending
                                // or <= 0, a magnitude missing or <= 0, or points parameterised by current / winding
-    DmImpedanceNotInductive    // differentialModeImpedancePoints has no inductive region (|Z| rising at about
+    DmImpedanceNotInductive,   // differentialModeImpedancePoints has no inductive region (|Z| rising at about
                                // 20 dB/decade over at least DM_INDUCTIVE_REGION_MIN_DECADES)
+    BeadSingleImpedancePoint,  // a chip bead states one |Z| figure (the usual 100 MHz one) and no R / X curve
+    BeadImpedanceMagnitudeOnly, // a chip bead states |Z| at several frequencies but not its R and X: the split between
+                               // inductance and loss, which the bead model is made of, is not stated
+    BeadImpedanceCurveInvalid  // resistancePoints / reactancePoints cannot be fitted: frequencies not strictly ascending
+                               // or <= 0, a negative resistance, points parameterised by current / winding, fewer than
+                               // BEAD_FIT_MIN_POINTS points up to the |Z| peak, or a curve no L parallel R can follow
 };
 
 // Where a DATASHEET lowering took a multi-winding part's leakage from (decision of 2026-12-08). Callers read this,
@@ -74,11 +80,52 @@ struct DmInductiveRegion {
     double inductance;        // [H] mean |Z|/(2 pi f) over the region: the total differential-mode inductance
 };
 
+// The DATASHEET model of a chip bead (subtype chipBead; Alf, 2026-12-12): the DC resistance in series with at most two
+// sections of (inductance parallel resistance), no capacitor, fitted to the maker's R(f) and X(f) curves.
+//
+// Fit: least squares on the complex impedance, each point weighted by 1/|Z|^2 (a relative error), elements >= 0, the DC
+// resistance fixed at the record's value. Deterministic: the two corner frequencies R/(2 pi L) are searched on a grid and
+// refined, and for a given pair the two resistances are the exact non-negative linear least-squares solution.
+//   * Points: the frequencies at which both curves have a point, from the first up to the peak of |Z|. The model has no
+//     capacitor, so its |Z| never falls; past the peak (the bead's self-resonance) the part is capacitive and the
+//     model cannot follow. frequencyMax < curveFrequencyMax says that the curve went further: above frequencyMax the
+//     model keeps its high-frequency resistance while the part's impedance falls.
+//   * Corner frequencies stay inside [frequencyMin, frequencyMax]: the curve states nothing about a section whose
+//     corner lies outside it. A best fit that wants one outside ends ON the edge, and cornersInsideCurve is false.
+//   * A section whose best resistance is zero is a short and is left out: sections then has one entry.
+// No acceptance limit is applied: rmsImpedanceError / maxImpedanceError state how good the fit is.
+constexpr size_t BEAD_FIT_MIN_POINTS = 3;   // two equations (R, X) per point; the four unknowns need an overdetermined set
+
+struct ChipBeadSection {
+    double inductance;        // [H]
+    double resistance;        // [ohm], in parallel with the inductance
+};
+
+// How the model treats the DC current through the bead. Callers read this, never a message.
+enum class BeadDcCurrentEffect {
+    NO_DC_CURRENT_EFFECT      // the makers' curves are measured without DC current: the model has the zero-current
+                              // impedance at every current, while a real bead loses inductance as the current grows
+};
+
+struct ChipBeadModel {
+    double dcResistance;                     // [ohm]
+    std::vector<ChipBeadSection> sections;   // one or two, the lower corner frequency first
+    size_t points;                           // points fitted
+    double frequencyMin;                     // [Hz] first point fitted
+    double frequencyMax;                     // [Hz] last point fitted (the peak of |Z|)
+    double curveFrequencyMax;                // [Hz] last point of the curve
+    bool cornersInsideCurve;                 // false: a section's corner frequency sits on the edge of the fitted band
+    double rmsImpedanceError;                // relative error of |Z|, root mean square over the fitted points
+    double maxImpedanceError;                // relative error of |Z|, largest over the fitted points
+    BeadDcCurrentEffect dcCurrentEffect;
+};
+
 // What a lowering decided, as data. mas_to_cias(...) == mas_lower(...).leaf.
 struct MasLowering {
     nlohmann::json leaf;
     std::optional<LeakageSource> leakageSource;   // DATASHEET multi-winding entries only
     std::optional<DmInductiveRegion> dmRegion;    // LEAKAGE_FROM_DM_IMPEDANCE only
+    std::optional<ChipBeadModel> chipBead;        // DATASHEET chipBead entries only
 };
 
 class MasConversionError : public std::runtime_error {
@@ -96,11 +143,14 @@ private:
 // i = 1..n). Used ONLY for a bound catalogue record, which carries no inputs.designRequirements to state its
 // winding shape; a document with designRequirements takes the shape from its turnsRatios, as before.
 //
-// DATASHEET winding resistance: an inductor entry's dcResistance, or every stated dcResistances entry of a
+// DATASHEET winding resistance: an inductor or chipBead entry's dcResistance, or every stated dcResistances entry of a
 // multi-winding entry, is rendered as a series R in its winding (primary first, then secondary 1..n), so the
 // leaf is then T + one R per winding (MAS schemas/magnetic.json states the field per subtype).
 // A DATASHEET entry without its winding resistance is refused (DcResistanceMissing); a transformer / coupledInductor entry
 // with neither leakageInductance nor couplingCoefficient is refused (LeakageMissing). ABT #3021.
+//
+// DATASHEET chip bead: realises a single-winding slot (primary_start / primary_end), like an inductor. Leaf:
+// primary_start - Rpri - (T parallel Rbead1) - (T2 parallel Rbead2) - primary_end (see ChipBeadModel).
 //
 // leakageOf (ABT #2705, Alf 2026-12-01 round 3): the caller-injected leakage source for a common-mode choke that
 // states no leakageInductance. It takes the whole PEAS magnetic record and returns one leakage inductance per

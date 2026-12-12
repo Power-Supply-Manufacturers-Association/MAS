@@ -2,10 +2,14 @@
 #include "MasConverter.hpp"
 #include "Fidelity.hpp"
 #include <nlohmann/json.hpp>
+#include "test_bead_records.hpp"
 #include <cmath>
+#include <complex>
 #include <functional>
 #include <optional>
 #include <iostream>
+#include <map>
+#include <set>
 
 using nlohmann::json;
 using PEAS::Fidelity;
@@ -487,4 +491,171 @@ TEST_CASE("MAS DATASHEET CMC DM impedance refusals carry a reason enum", "[mas][
         CHECK(refusal([&] { MAS::mas_to_cias(bad[i], real, "LCM", 1); }) == MAS::MasErrorReason::DmImpedanceCurveInvalid);
         CHECK(fields(bad[i]) == dmField);
     }
+}
+
+// ═══ Alf 2026-12-12: chip beads, R_DC + two sections of (L parallel R) fitted to the maker's R(f) and X(f) ═══
+
+// The impedance of a bead leaf, read from the LEAF (its components and nets), not from the fit's report: Rpri in series
+// with T || Rbead1 and T2 || Rbead2, after checking that the nets really connect them so.
+static double leaf_bead_impedance(const json& leaf, double f) {
+    std::map<std::string, double> value;
+    for (const auto& c : leaf.at("components")) {
+        const json& dr = c.at("data").at("inputs").at("designRequirements");
+        value[c.at("name")] = dr.at(c.at("data").contains("resistor") ? "resistance" : "magnetizingInductance")
+                                  .at("nominal").get<double>();
+    }
+    std::set<std::set<std::string>> nets;
+    for (const auto& c : leaf.at("connections")) {
+        std::set<std::string> s;
+        for (const auto& ep : c.at("endpoints"))
+            s.insert(ep.contains("port") ? "port " + ep.at("port").get<std::string>()
+                                         : ep.at("component").get<std::string>() + "." + ep.at("pin").get<std::string>());
+        nets.insert(s);
+    }
+    REQUIRE(nets == std::set<std::set<std::string>>{
+        {"port primary_start", "Rpri.1"},
+        {"Rpri.2", "T.primary_start", "Rbead1.1"},
+        {"T.primary_end", "Rbead1.2", "T2.primary_start", "Rbead2.1"},
+        {"T2.primary_end", "Rbead2.2", "port primary_end"}});
+    const std::complex<double> s(0.0, 2.0 * 3.14159265358979323846 * f);
+    std::complex<double> z = value.at("Rpri");
+    z += 1.0 / (1.0 / value.at("Rbead1") + 1.0 / (s * value.at("T")));
+    z += 1.0 / (1.0 / value.at("Rbead2") + 1.0 / (s * value.at("T2")));
+    return std::abs(z);
+}
+
+// rms relative |Z| error (percent) of the leaf against the record's own impedancePoints in [lo, hi).
+static double bead_rms_percent(const json& leaf, const json& record, double lo, double hi) {
+    double sum = 0.0;
+    size_t n = 0;
+    for (const auto& p : record.at("magnetic").at("manufacturerInfo").at("datasheetInfo").at("electrical").at(0)
+                               .at("impedancePoints")) {
+        const double f = p.at("frequency").get<double>();
+        if (f < lo || f >= hi) continue;
+        const double e = leaf_bead_impedance(leaf, f) / p.at("impedance").at("magnitude").get<double>() - 1.0;
+        sum += e * e;
+        ++n;
+    }
+    REQUIRE(n > 50);
+    return 100.0 * std::sqrt(sum / static_cast<double>(n));
+}
+
+TEST_CASE("MAS DATASHEET chip beads follow the maker's impedance curve", "[mas][bead]") {
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    struct Case { const char* record; double rdc; double band[3]; };   // band limits, percent rms |Z|
+    // The reference fit (scipy, 60 random starts, whole curve): 1.3 / 1.7 / 1.7 and 0.2 / 0.3 / 2.7 percent.
+    const Case cases[] = {{kBLM41PG600SH1, 0.009, {1.4, 1.8, 1.8}}, {kBLM31SN500SN1, 0.0016, {0.25, 0.35, 2.9}}};
+    for (const auto& c : cases) {
+        const json record = json::parse(c.record);
+        const MAS::MasLowering low = MAS::mas_lower(record, real, "FB1", 0);
+        CHECK(low.leaf.at("ports").size() == 2);
+        CHECK(low.leaf.at("components").size() == 5);
+        for (const auto& comp : low.leaf.at("components")) {
+            const json& dr = comp.at("data").at("inputs").at("designRequirements");
+            CHECK(dr.at(comp.at("data").contains("resistor") ? "resistance" : "magnetizingInductance")
+                      .at("nominal").get<double>() > 0.0);
+        }
+        CHECK(bead_rms_percent(low.leaf, record, 1e6, 1e7) < c.band[0]);
+        CHECK(bead_rms_percent(low.leaf, record, 1e7, 1e8) < c.band[1]);
+        CHECK(bead_rms_percent(low.leaf, record, 1e8, 1e10) < c.band[2]);
+        REQUIRE(low.chipBead.has_value());
+        const MAS::ChipBeadModel& m = *low.chipBead;
+        CHECK(m.dcResistance == c.rdc);        // only a maximum is stated: the PEAS resolver's rule, as for inductors
+        CHECK(m.sections.size() == 2);
+        CHECK(m.cornersInsideCurve);
+        CHECK(m.frequencyMin == 1e6);
+        CHECK(m.frequencyMax < m.curveFrequencyMax);
+        CHECK(m.curveFrequencyMax == 3e9);
+        CHECK(m.rmsImpedanceError > 0.0);
+        CHECK(m.rmsImpedanceError < 0.016);
+        CHECK(m.maxImpedanceError >= m.rmsImpedanceError);
+        CHECK(m.maxImpedanceError < 0.026);
+        CHECK(m.dcCurrentEffect == MAS::BeadDcCurrentEffect::NO_DC_CURRENT_EFFECT);
+    }
+}
+
+// TEST INPUT: a bead record whose curve is the exact impedance of `sections` + rdc, plus a parallel capacitor when c > 0,
+// at 20 points per decade from fMin to fMax. Not a real part.
+static json synthetic_bead(double rdc, const std::vector<std::pair<double, double>>& sections, double c, double fMin,
+                           double fMax) {
+    json e{{"subtype", "chipBead"}, {"dcResistance", {{"maximum", rdc}}},
+           {"resistancePoints", json::array()}, {"reactancePoints", json::array()}};
+    const int n = static_cast<int>(std::lround(20.0 * std::log10(fMax / fMin)));
+    for (int i = 0; i <= n; ++i) {
+        const double f = fMin * std::pow(10.0, i / 20.0);
+        const std::complex<double> s(0.0, 2.0 * 3.14159265358979323846 * f);
+        std::complex<double> z = rdc;
+        for (const auto& [l, r] : sections) z += 1.0 / (1.0 / r + 1.0 / (s * l));
+        z = 1.0 / (1.0 / z + s * c);
+        e["resistancePoints"].push_back(json{{"frequency", f}, {"resistance", z.real()}});
+        e["reactancePoints"].push_back(json{{"frequency", f}, {"reactance", z.imag()}});
+    }
+    json d;
+    d["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"] = json::array({e});
+    return d;
+}
+
+TEST_CASE("MAS DATASHEET chip-bead fit recovers known elements", "[mas][bead]") {
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    auto near = [](double a, double b, double tolerance) { return std::abs(a / b - 1.0) < tolerance; };
+    // Corners at 5.3 MHz and 79.6 MHz, inside 1 MHz .. 1 GHz.
+    const auto two = MAS::mas_lower(synthetic_bead(0.05, {{0.6e-6, 20.0}, {0.2e-6, 100.0}}, 0.0, 1e6, 1e9), real, "B", 0);
+    REQUIRE(two.chipBead.has_value());
+    REQUIRE(two.chipBead->sections.size() == 2);
+    CHECK(near(two.chipBead->sections[0].inductance, 0.6e-6, 1e-3));
+    CHECK(near(two.chipBead->sections[0].resistance, 20.0, 1e-3));
+    CHECK(near(two.chipBead->sections[1].inductance, 0.2e-6, 1e-3));
+    CHECK(near(two.chipBead->sections[1].resistance, 100.0, 1e-3));
+    CHECK(two.chipBead->rmsImpedanceError < 1e-4);
+    CHECK(two.chipBead->frequencyMax == two.chipBead->curveFrequencyMax);   // |Z| still rising at the end
+
+    // A self-resonance (2 pF across the bead): the fit stops at the |Z| peak and says so.
+    const json resonant = synthetic_bead(0.05, {{0.6e-6, 20.0}, {0.2e-6, 100.0}}, 2e-12, 1e6, 1e10);
+    const json& curve = resonant.at("magnetic").at("manufacturerInfo").at("datasheetInfo").at("electrical").at(0);
+    double zPeak = 0.0, fPeak = 0.0;
+    for (size_t i = 0; i < curve.at("resistancePoints").size(); ++i) {
+        const double z = std::hypot(curve.at("resistancePoints")[i].at("resistance").get<double>(),
+                                    curve.at("reactancePoints")[i].at("reactance").get<double>());
+        if (z > zPeak) { zPeak = z; fPeak = curve.at("resistancePoints")[i].at("frequency").get<double>(); }
+    }
+    REQUIRE(fPeak < 5e9);
+    const auto srf = MAS::mas_lower(resonant, real, "B", 0);
+    REQUIRE(srf.chipBead.has_value());
+    CHECK(srf.chipBead->frequencyMax == fPeak);
+    CHECK(near(srf.chipBead->curveFrequencyMax, 1e10, 1e-9));
+
+    // A corner above the curve (1.6 GHz against 100 MHz): it ends on the edge of the band, and that is reported.
+    const auto edge = MAS::mas_lower(synthetic_bead(0.05, {{0.6e-6, 20.0}, {10e-9, 100.0}}, 0.0, 1e6, 1e8), real, "B", 0);
+    REQUIRE(edge.chipBead.has_value());
+    CHECK_FALSE(edge.chipBead->cornersInsideCurve);
+}
+
+TEST_CASE("MAS DATASHEET chip-bead refusals carry a reason enum", "[mas][bead][typed]") {
+    using R = MAS::MasErrorReason;
+    const Fidelity real(Fidelity::Origin::DATASHEET);
+    auto why = [&](const json& d) { return refusal([&] { MAS::mas_to_cias(d, real, "FB1", 0); }); };
+    auto edit = [](const std::function<void(json&)>& f) {
+        json d = json::parse(kBLM41PG600SH1);
+        f(d["magnetic"]["manufacturerInfo"]["datasheetInfo"]["electrical"][0]);
+        return d;
+    };
+    CHECK(why(json::parse(kBeadOnePoint)) == R::BeadSingleImpedancePoint);
+    CHECK(why(json::parse(kBeadMagnitudeOnly)) == R::BeadImpedanceMagnitudeOnly);
+    // TEST INPUTS: the BLM41PG600SH1 record with one thing taken away or broken.
+    CHECK(why(edit([](json&) {})) == std::nullopt);
+    CHECK(why(edit([](json& e) { e.erase("impedancePoints"); e.erase("resistancePoints"); e.erase("reactancePoints"); }))
+          == R::MissingField);
+    CHECK(why(edit([](json& e) { e.erase("reactancePoints"); })) == R::MissingField);
+    CHECK(why(edit([](json& e) { e.erase("dcResistance"); })) == R::DcResistanceMissing);
+    CHECK(why(edit([](json& e) { e["resistancePoints"][3]["current"] = 1.0; })) == R::BeadImpedanceCurveInvalid);
+    CHECK(why(edit([](json& e) { e["resistancePoints"][3]["resistance"] = -1.0; })) == R::BeadImpedanceCurveInvalid);
+    CHECK(why(edit([](json& e) { std::swap(e["reactancePoints"][3], e["reactancePoints"][4]); }))
+          == R::BeadImpedanceCurveInvalid);
+    CHECK(why(edit([](json& e) { for (auto& p : e["reactancePoints"]) p["frequency"] = p["frequency"].get<double>() * 1.001; }))
+          == R::BeadImpedanceCurveInvalid);   // no frequency in common
+    CHECK(why(edit([](json& e) { for (auto& p : e["reactancePoints"]) p["reactance"] = -p["reactance"].get<double>();
+                                 for (auto& p : e["resistancePoints"]) p["resistance"] = 0.0; }))
+          == R::BeadImpedanceCurveInvalid);   // a capacitor
+    // A bead has one winding: a slot wired with a secondary is not it.
+    CHECK(refusal([&] { MAS::mas_to_cias(json::parse(kBLM41PG600SH1), real, "FB1", 1); }) == R::WindingMismatch);
 }
