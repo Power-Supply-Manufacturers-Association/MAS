@@ -50,7 +50,8 @@ enum class MasErrorReason {
                                // inductance and loss, which the bead model is made of, is not stated
     BeadImpedanceCurveInvalid  // resistancePoints / reactancePoints cannot be fitted: frequencies not strictly ascending
                                // or <= 0, a negative resistance, points parameterised by current / winding, fewer than
-                               // BEAD_FIT_MIN_POINTS points up to the |Z| peak, or a curve no L parallel R can follow
+                               // BEAD_FIT_MIN_POINTS points with both, or no inductance at the low end (|Z| largest at,
+                               // or a negative reactance stated at, the first point)
 };
 
 // Where a DATASHEET lowering took a multi-winding part's leakage from (decision of 2026-12-08). Callers read this,
@@ -80,25 +81,50 @@ struct DmInductiveRegion {
     double inductance;        // [H] mean |Z|/(2 pi f) over the region: the total differential-mode inductance
 };
 
-// The DATASHEET model of a chip bead (subtype chipBead; Alf, 2026-12-12): the DC resistance in series with at most two
-// sections of (inductance parallel resistance), no capacitor, fitted to the maker's R(f) and X(f) curves.
+// The DATASHEET model of a chip bead (subtype chipBead; Alf, 2026-12-12 and 2026-12-13): the DC resistance in series with
+// at most two sections of (inductance parallel resistance) and at most one capacitor (the winding capacitance, which
+// lowers |Z| past the bead's self-resonance), fitted to the maker's WHOLE curve.
 //
-// Fit: least squares on the complex impedance, each point weighted by 1/|Z|^2 (a relative error), elements >= 0, the DC
-// resistance fixed at the record's value. Deterministic: the two corner frequencies R/(2 pi L) are searched on a grid and
-// refined, and for a given pair the two resistances are the exact non-negative linear least-squares solution.
-//   * Points: the frequencies at which both curves have a point, from the first up to the peak of |Z|. The model has no
-//     capacitor, so its |Z| never falls; past the peak (the bead's self-resonance) the part is capacitive and the
-//     model cannot follow. frequencyMax < curveFrequencyMax says that the curve went further: above frequencyMax the
-//     model keeps its high-frequency resistance while the part's impedance falls.
-//   * Corner frequencies stay inside [frequencyMin, frequencyMax]: the curve states nothing about a section whose
-//     corner lies outside it. A best fit that wants one outside ends ON the edge, and cornersInsideCurve is false.
-//   * A section whose best resistance is zero is a short and is left out: sections then has one entry.
-// No acceptance limit is applied: rmsImpedanceError / maxImpedanceError state how good the fit is.
-constexpr size_t BEAD_FIT_MIN_POINTS = 3;   // two equations (R, X) per point; the four unknowns need an overdetermined set
+// Fitted quantities: |Z| and R, each relative to the maker's |Z|, over every point of the resistance curve. The sign of
+// the reactance is not used (some makers state its absolute value). Where no reactance is stated, R alone is fitted. A
+// reactance curve that ends on BEAD_REACTANCE_FLOOR_POINTS or more identical values lies on the floor of the maker's
+// chart: those values are not readings and count as not stated.
+//
+// Order rule, the smallest network first; the fit is accepted at a relative |Z| error, root mean square over the whole
+// curve, of BEAD_IMPEDANCE_ERROR_TARGET:
+//   1. two sections, when |Z| rises to the end of the curve and the target is met;
+//   2. otherwise two sections and one capacitor, across both sections or across one of them, whichever follows the curve
+//      better;
+//   3. target still missed, the maker states only a MAXIMUM DC resistance, and the bead he measured has less resistance
+//      than that at the lowest frequency of the curve: 1 and 2 with that measured resistance as the DC resistance, kept
+//      when it meets the target (dcResistanceSource says so).
+// An element the curve does not need is left out. A curve that misses the target after 3 is still lowered: withinTarget
+// is false and rmsImpedanceError / maxImpedanceError say by how much.
+//
+// Deterministic: fixed starting points (from the curve itself) and a least-squares refinement. All elements are
+// positive, so the network is passive. Corner frequencies R/(2 pi L) are searched from the first frequency of the curve to
+// a decade above its last one; one that is not inside the curve clears cornersInsideCurve: that section's L and R are
+// extrapolated, not read from the curve separately.
+constexpr size_t BEAD_FIT_MIN_POINTS = 3;              // two values (|Z|, R) per point; the five unknowns need more
+constexpr size_t BEAD_REACTANCE_FLOOR_POINTS = 3;      // three-digit readings of a smooth curve can repeat once
+constexpr double BEAD_IMPEDANCE_ERROR_TARGET = 0.20;   // Alf, 2026-12-12
 
 struct ChipBeadSection {
     double inductance;        // [H]
     double resistance;        // [ohm], in parallel with the inductance
+};
+
+// Where the capacitor of a chip-bead model sits.
+enum class BeadCapacitorPlace {
+    NONE,
+    ACROSS_BOTH_SECTIONS,     // across all sections (also when there is one section only)
+    ACROSS_FIRST_SECTION      // across sections[0]; sections[1] is in series with it
+};
+
+// Which resistance the model has at DC.
+enum class BeadDcResistanceSource {
+    STATED,                       // the record's dcResistance
+    MEASURED_AT_LOWEST_FREQUENCY  // the first point of resistancePoints, below the only value stated, a maximum
 };
 
 // How the model treats the DC current through the bead. Callers read this, never a message.
@@ -109,14 +135,19 @@ enum class BeadDcCurrentEffect {
 
 struct ChipBeadModel {
     double dcResistance;                     // [ohm]
-    std::vector<ChipBeadSection> sections;   // one or two, the lower corner frequency first
-    size_t points;                           // points fitted
-    double frequencyMin;                     // [Hz] first point fitted
-    double frequencyMax;                     // [Hz] last point fitted (the peak of |Z|)
-    double curveFrequencyMax;                // [Hz] last point of the curve
-    bool cornersInsideCurve;                 // false: a section's corner frequency sits on the edge of the fitted band
-    double rmsImpedanceError;                // relative error of |Z|, root mean square over the fitted points
-    double maxImpedanceError;                // relative error of |Z|, largest over the fitted points
+    BeadDcResistanceSource dcResistanceSource;
+    std::vector<ChipBeadSection> sections;   // one or two
+    BeadCapacitorPlace capacitorPlace;
+    std::optional<double> capacitance;       // [F]; nullopt exactly when capacitorPlace is NONE
+    size_t impedancePoints;                  // points fitted with |Z| and R
+    size_t resistanceOnlyPoints;             // points fitted with R alone: no reactance stated there
+    double frequencyMin;                     // [Hz] first point of the curve
+    double frequencyMax;                     // [Hz] last point of the curve
+    double impedanceFrequencyMax;            // [Hz] last point with a |Z|
+    bool cornersInsideCurve;                 // false: a section's corner frequency is not inside the curve
+    bool withinTarget;                       // rmsImpedanceError <= BEAD_IMPEDANCE_ERROR_TARGET
+    double rmsImpedanceError;                // relative error of |Z|, root mean square over the |Z| points
+    double maxImpedanceError;                // relative error of |Z|, largest over the |Z| points
     BeadDcCurrentEffect dcCurrentEffect;
 };
 
@@ -150,7 +181,8 @@ private:
 // with neither leakageInductance nor couplingCoefficient is refused (LeakageMissing). ABT #3021.
 //
 // DATASHEET chip bead: realises a single-winding slot (primary_start / primary_end), like an inductor. Leaf:
-// primary_start - Rpri - (T parallel Rbead1) - (T2 parallel Rbead2) - primary_end (see ChipBeadModel).
+// primary_start - Rpri - (T parallel Rbead1) - (T2 parallel Rbead2) - primary_end, with Cbead across both sections or
+// across the first one (see ChipBeadModel).
 //
 // leakageOf (ABT #2705, Alf 2026-12-01 round 3): the caller-injected leakage source for a common-mode choke that
 // states no leakageInductance. It takes the whole PEAS magnetic record and returns one leakage inductance per

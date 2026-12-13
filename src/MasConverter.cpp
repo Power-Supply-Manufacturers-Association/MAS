@@ -7,7 +7,10 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
+#include <utility>
 
 namespace MAS {
 
@@ -227,10 +230,14 @@ DmInductiveRegion dm_inductive_region(const json& pts, const std::string& name) 
     return DmInductiveRegion{f[bestFirst], f[bestLast], n, sum / static_cast<double>(n)};
 }
 
-// The maker's R(f) and X(f) of a chip bead at the frequencies both curves state, up to the peak of |Z|.
+// The maker's curve of a chip bead: the resistance at every frequency the maker states one for, and |Z| where the
+// reactance is stated too. The fit does not use the SIGN of the reactance: some makers state its absolute value past
+// the self-resonance, and neither R nor |Z| depends on it.
 struct BeadCurve {
-    std::vector<double> f, r, x;      // [Hz], [ohm], [ohm]
-    double curveFrequencyMax;         // [Hz] last common frequency, before the cut at the peak
+    std::vector<double> f, r, z;      // [Hz], [ohm], [ohm]; z = 0: |Z| not stated at this frequency
+    size_t impedancePoints;           // points with a |Z|
+    size_t peak;                      // index of the largest |Z|
+    size_t lastImpedance;             // index of the last point with a |Z|
 };
 
 // One of the two curves as (frequency, value) pairs: strictly ascending, not parameterised.
@@ -284,165 +291,412 @@ BeadCurve bead_curve(const json& e, const std::string& name) {
                                  "MAS DATASHEET: chip bead '" + name + "' states only one of its resistance and "
                                  "reactance curves");
     const auto r = bead_points(e, "resistancePoints", "resistance", name);
-    const auto x = bead_points(e, "reactancePoints", "reactance", name);
-    // The frequencies both curves state (the two may have different grids): nothing is interpolated.
+    auto x = bead_points(e, "reactancePoints", "reactance", name);
+    // A reactance curve that ends on one value repeated exactly lies on the floor of the maker's chart (its negative
+    // values could not be drawn there): those points state no reactance.
+    size_t floor = 1;
+    while (floor < x.size() && x[x.size() - 1 - floor].second == x.back().second) ++floor;
+    if (floor >= BEAD_REACTANCE_FLOOR_POINTS) x.resize(x.size() - floor);
+
+    // The frequencies of the resistance curve; |Z| at those the reactance curve states as well. Nothing is interpolated.
     BeadCurve c{};
-    size_t peak = 0;
-    double zPeak = 0.0;
-    for (size_t i = 0, k = 0; i < r.size() && k < x.size();) {
-        if (r[i].first < x[k].first) { ++i; continue; }
-        if (x[k].first < r[i].first) { ++k; continue; }
-        if (r[i].second < 0.0)
+    size_t k = 0;
+    for (const auto& [f, resistance] : r) {
+        if (resistance < 0.0)
             throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints"},
                                      "MAS DATASHEET: chip bead '" + name + "' states a negative resistance");
-        const double z = std::hypot(r[i].second, x[k].second);
-        if (!(z > 0.0))
-            throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
-                                     "MAS DATASHEET: chip bead '" + name + "' states a zero impedance");
-        c.f.push_back(r[i].first);
-        c.r.push_back(r[i].second);
-        c.x.push_back(x[k].second);
-        if (z > zPeak) { zPeak = z; peak = c.f.size() - 1; }
-        ++i; ++k;
+        while (k < x.size() && x[k].first < f) ++k;
+        double z = 0.0;
+        if (k < x.size() && x[k].first == f) {
+            z = std::hypot(resistance, x[k].second);
+            if (!(z > 0.0))
+                throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
+                                         "MAS DATASHEET: chip bead '" + name + "' states a zero impedance");
+        } else if (c.impedancePoints == 0) {
+            continue;                 // below the reactance curve: the resistance alone is mostly the DC resistance
+        }
+        if (z > 0.0) {
+            if (c.impedancePoints == 0 && x[k].second < 0.0)
+                throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"reactancePoints"},
+                                         "MAS DATASHEET: the reactance of chip bead '" + name + "' is negative at its first "
+                                         "frequency: the part is capacitive where a bead is an inductance");
+            if (c.impedancePoints == 0 || z > c.z[c.peak]) c.peak = c.f.size();
+            c.lastImpedance = c.f.size();
+            ++c.impedancePoints;
+        }
+        c.f.push_back(f);
+        c.r.push_back(resistance);
+        c.z.push_back(z);
     }
-    if (!c.f.empty()) {
-        c.curveFrequencyMax = c.f.back();
-        c.f.resize(peak + 1);
-        c.r.resize(peak + 1);
-        c.x.resize(peak + 1);
-    }
-    if (c.f.size() < BEAD_FIT_MIN_POINTS)
+    if (c.impedancePoints < BEAD_FIT_MIN_POINTS)
         throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
-                                 "MAS DATASHEET: chip bead '" + name + "' has " + std::to_string(c.f.size()) +
-                                 " frequencies with both a resistance and a reactance up to its |Z| peak; the fit needs " +
+                                 "MAS DATASHEET: chip bead '" + name + "' has " + std::to_string(c.impedancePoints) +
+                                 " frequencies with both a resistance and a reactance; the fit needs " +
                                  std::to_string(BEAD_FIT_MIN_POINTS));
+    if (c.peak == 0)
+        throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
+                                 "MAS DATASHEET: the impedance of chip bead '" + name + "' is largest at its first "
+                                 "frequency: the curve shows no inductance");
     return c;
 }
 
-// The fit described at ChipBeadModel (MasConverter.hpp). With s = j w, a section is R s/(s + p), p = R/L its corner
-// [rad/s]: linear in R once p is fixed, so for a pair of corners the best resistances are a two-variable non-negative
-// linear least-squares solution in closed form, and only the two corners are searched.
-ChipBeadModel fit_chip_bead(const BeadCurve& c, double rdc, const std::string& name) {
-    constexpr double PI = 3.14159265358979323846;
-    constexpr int GRID_PER_DECADE = 8;           // corner grid; the valley around the optimum is wider than one step
-    constexpr double CORNER_TOLERANCE = 1e-5;    // refinement ends at this step in ln(corner)
-    const size_t n = c.f.size();
-    std::vector<double> w(n), re(n), weight(n);
-    double total = 0.0;                          // the cost with no section at all
-    for (size_t i = 0; i < n; ++i) {
-        w[i] = 2.0 * PI * c.f[i];
-        re[i] = c.r[i] - rdc;
-        weight[i] = 1.0 / (c.r[i] * c.r[i] + c.x[i] * c.x[i]);
-        total += weight[i] * (re[i] * re[i] + c.x[i] * c.x[i]);
+// A complex number with the few operations the bead fit needs.
+struct Cx {
+    double re = 0.0, im = 0.0;
+    Cx operator+(const Cx& o) const { return {re + o.re, im + o.im}; }
+    Cx operator*(const Cx& o) const { return {re * o.re - im * o.im, re * o.im + im * o.re}; }
+    Cx inverse() const { const double d = re * re + im * im; return {re / d, -im / d}; }
+};
+
+// One candidate network of the bead fit. Its parameters are natural logarithms, so every element is positive:
+// corner 1, R1, corner 2, R2, and C when there is one; a section's corner is R/L [rad/s].
+struct BeadNetwork {
+    BeadCapacitorPlace place = BeadCapacitorPlace::NONE;
+    std::array<double, 5> q{};
+    double cost = 0.0;
+    size_t size() const { return place == BeadCapacitorPlace::NONE ? 4 : 5; }
+};
+
+class BeadFit {
+public:
+    BeadFit(const BeadCurve& curve, double rdc) : c_(curve), rdc_(rdc) {
+        constexpr double PI = 3.14159265358979323846;
+        for (double f : c_.f) w_.push_back(2.0 * PI * f);
+        zPeak_ = c_.z[c_.peak];
+        const double zMin = *std::min_element(c_.z.begin(), c_.z.end(), [](double a, double b) {
+            return (a > 0.0 ? a : std::numeric_limits<double>::max()) < (b > 0.0 ? b : std::numeric_limits<double>::max()); });
+        // The search box. Corners: from the first frequency of the curve to a decade above the last one, where a section is
+        // an inductance with little loss over the whole curve (the bead's own lead inductance past the resonance).
+        // R and C: so wide that an element at the far end changes no point of the curve (it is then left out).
+        const double cornerLow = std::log(w_.front()), cornerHigh = std::log(10.0 * w_.back());
+        const double rLow = std::log(1e-3 * zMin), rHigh = std::log(1e2 * zPeak_);
+        low_ = {cornerLow, rLow, cornerLow, rLow, -std::log(w_.back() * 1e3 * zPeak_)};
+        high_ = {cornerHigh, rHigh, cornerHigh, rHigh, -std::log(w_.front() * 1e-1 * zPeak_)};
     }
-    struct Column {                              // s/(s + p) on the curve, with its products
-        std::vector<double> re, im;
-        double self = 0.0, target = 0.0;
-    };
-    auto column = [&](double lnCorner) {
-        const double p = std::exp(lnCorner);
-        Column k;
-        k.re.resize(n);
-        k.im.resize(n);
-        for (size_t i = 0; i < n; ++i) {
-            const double d = 1.0 / (w[i] * w[i] + p * p);
-            k.re[i] = w[i] * w[i] * d;
-            k.im[i] = w[i] * p * d;
-            k.self += weight[i] * (k.re[i] * k.re[i] + k.im[i] * k.im[i]);
-            k.target += weight[i] * (k.re[i] * re[i] + k.im[i] * c.x[i]);
-        }
-        return k;
-    };
-    struct Best { double cost, r1, r2; };
-    auto solve = [&](const Column& a, const Column& b) {
-        double cross = 0.0;
-        for (size_t i = 0; i < n; ++i) cross += weight[i] * (a.re[i] * b.re[i] + a.im[i] * b.im[i]);
-        const double det = a.self * b.self - cross * cross;
-        if (det > 1e-13 * a.self * b.self) {     // below it the two columns are one to double precision
-            const double r1 = (a.target * b.self - b.target * cross) / det;
-            const double r2 = (b.target * a.self - a.target * cross) / det;
-            if (r1 > 0.0 && r2 > 0.0) return Best{total - r1 * a.target - r2 * b.target, r1, r2};
-        }
-        // The unconstrained solution has a negative element: the best non-negative one has that element at zero.
-        Best none{total, 0.0, 0.0};
-        const Best onlyA = a.target > 0.0 ? Best{total - a.target * a.target / a.self, a.target / a.self, 0.0} : none;
-        const Best onlyB = b.target > 0.0 ? Best{total - b.target * b.target / b.self, 0.0, b.target / b.self} : none;
-        return onlyA.cost <= onlyB.cost ? onlyA : onlyB;
-    };
 
-    const double lo = std::log(w.front()), hi = std::log(w.back());
-    const int steps = std::max(2, static_cast<int>(std::ceil((hi - lo) / std::log(10.0) * GRID_PER_DECADE)));
-    const double grid = (hi - lo) / steps;
-    auto corner = [&](int i) { return i == steps ? hi : lo + i * grid; };
-    std::vector<Column> columns;
-    for (int i = 0; i <= steps; ++i) columns.push_back(column(corner(i)));
-    std::vector<std::vector<Best>> table(steps + 1, std::vector<Best>(steps + 1, Best{total, 0.0, 0.0}));
-    for (int i = 0; i <= steps; ++i)
-        for (int k = i + 1; k <= steps; ++k) table[i][k] = solve(columns[i], columns[k]);
-    // The cost can have several valleys: each grid point no neighbour improves on is refined, and the lowest end wins.
-    // Pairs whose second section is zero all cost the same: only the first of such neighbours is refined.
-    auto valley = [&](int i, int k) {
-        for (int a = std::max(0, i - 1); a <= std::min(steps, i + 1); ++a)
-            for (int b = std::max(a + 1, k - 1); b <= std::min(steps, k + 1); ++b)
-                if (table[a][b].cost < table[i][k].cost
-                    || (table[a][b].cost == table[i][k].cost && std::make_pair(a, b) < std::make_pair(i, k)))
-                    return false;
-        return true;
-    };
-    Best best{total, 0.0, 0.0};
-    double q1 = lo, q2 = hi;
-    for (int i = 0; i <= steps; ++i)
-        for (int k = i + 1; k <= steps; ++k) {
-            if (!(table[i][k].cost < total) || !valley(i, k)) continue;
-            Best here = table[i][k];
-            double c1 = corner(i), c2 = corner(k);
-            for (double step = grid / 2.0; step > CORNER_TOLERANCE;) {
-                const double from1 = c1, from2 = c2;
-                bool moved = false;
-                for (int a = -1; a <= 1; ++a)
-                    for (int b = -1; b <= 1; ++b) {
-                        // A step over the edge stops on the edge: the corners are constrained to the fitted band.
-                        const double n1 = std::max(lo, from1 + a * step), n2 = std::min(hi, from2 + b * step);
-                        if ((n1 == from1 && n2 == from2) || !(n1 < n2)) continue;
-                        const Best t = solve(column(n1), column(n2));
-                        if (t.cost < here.cost) { here = t; c1 = n1; c2 = n2; moved = true; }
-                    }
-                if (!moved) step /= 2.0;
+    // Two sections, no capacitor.
+    BeadNetwork sections() const {
+        BeadNetwork n;
+        n.q = corner_search();
+        refine(n, MAX_ITERATIONS, 1);
+        return n;
+    }
+
+    // Two sections and one capacitor, across both sections or across the first one, whichever follows the curve better.
+    BeadNetwork with_capacitor(const BeadNetwork& plain) const {
+        std::vector<BeadNetwork> starts;
+        const std::array<double, 5> rising = corner_search();
+        const double tail = c_.z[c_.lastImpedance];
+        const double lowL = c_.z.front() / w_.front();
+        const double cResonance = -std::log(w_[c_.peak] * w_[c_.peak] * lowL);     // resonates the low-frequency L
+        const double cTail = -std::log(w_[c_.lastImpedance] * tail);               // carries the last |Z| alone
+        auto start = [&](BeadCapacitorPlace place, double p1, double r1, double p2, double r2, double c) {
+            BeadNetwork n;
+            n.place = place;
+            n.q = {p1, r1, p2, r2, c};
+            for (size_t i = 0; i < 5; ++i) n.q[i] = std::clamp(n.q[i], low_[i], high_[i]);
+            starts.push_back(n);
+        };
+        for (const auto& s : {rising, plain.q})
+            for (double c : {cResonance, cTail, cTail - std::log(5.0)}) {
+                start(BeadCapacitorPlace::ACROSS_BOTH_SECTIONS, s[0], s[1], s[2], s[3], c);
+                start(BeadCapacitorPlace::ACROSS_FIRST_SECTION, s[0], s[1], s[2], s[3], c);
+                start(BeadCapacitorPlace::ACROSS_FIRST_SECTION, s[2], s[3], s[0], s[1], c);
             }
-            if (here.cost < best.cost) { best = here; q1 = c1; q2 = c2; }
+        // A clear resonance: the low-frequency inductance, the peak resistance, and a small second section for the tail.
+        start(BeadCapacitorPlace::ACROSS_FIRST_SECTION, std::log(zPeak_ / lowL), std::log(zPeak_),
+              std::log(w_[c_.lastImpedance]) - 1.0, std::log(tail), cResonance);
+        // A tail that falls faster than a capacitor's: the second section's inductance resonates with the capacitor at
+        // the end of the curve. The capacitor is read half way (in ln f) between the peak and the last |Z|.
+        size_t middle = c_.peak;
+        while (middle < c_.lastImpedance && w_[middle] * w_[middle] < w_[c_.peak] * w_[c_.lastImpedance]) ++middle;
+        if (c_.z[middle] > 0.0) {
+            const double cMiddle = -std::log(w_[middle] * c_.z[middle]);
+            for (const auto& [p1, r1] : {std::pair{std::log(zPeak_ / lowL), std::log(zPeak_)}, std::pair{rising[0], rising[1]},
+                                         std::pair{rising[2], rising[3]}})
+                start(BeadCapacitorPlace::ACROSS_FIRST_SECTION, p1, r1, high_[2],
+                      high_[2] - 2.0 * std::log(w_[c_.lastImpedance]) - cMiddle, cMiddle);
         }
-    if (!(best.r1 > 0.0) && !(best.r2 > 0.0))
-        throw MasConversionError(MasErrorReason::BeadImpedanceCurveInvalid, {"resistancePoints", "reactancePoints"},
-                                 "MAS DATASHEET: no inductance parallel resistance follows the curve of chip bead '" +
-                                 name + "' (its impedance is no larger than its DC resistance, or capacitive)");
+        const size_t stride = std::max<size_t>(1, w_.size() / SCREEN_POINTS);
+        for (auto& n : starts) refine(n, SCREEN_ITERATIONS, stride);
+        std::stable_sort(starts.begin(), starts.end(),
+                         [](const BeadNetwork& a, const BeadNetwork& b) { return a.cost < b.cost; });
+        starts.resize(FINALISTS);
+        for (auto& n : starts) refine(n, MAX_ITERATIONS, 1);
+        return *std::min_element(starts.begin(), starts.end(),
+                                 [](const BeadNetwork& a, const BeadNetwork& b) { return a.cost < b.cost; });
+    }
 
-    ChipBeadModel m{};
-    m.dcResistance = rdc;
-    m.points = n;
+    // The network as the model reports it. A section or a capacitor the curve does not need (without it the
+    // cost rises by less than NEEDLESS) is left out; the other elements are as fitted.
+    ChipBeadModel model(const BeadNetwork& n) const {
+        constexpr double NEEDLESS = 1e-3;
+        ChipBeadModel m{};
+        m.dcResistance = rdc_;
+        const Elements e = elements(n);
+        const double limit = cost(n, e) * (1.0 + NEEDLESS);
+        Elements kept = e;
+        m.capacitorPlace = n.place;
+        if (n.place != BeadCapacitorPlace::NONE) {
+            Elements without = kept;
+            without.c = 0.0;
+            if (cost(n, without) <= limit) { kept = without; m.capacitorPlace = BeadCapacitorPlace::NONE; }
+        }
+        for (int k : {1, 0}) {
+            Elements without = kept;
+            without.r[k] = 0.0;
+            if ((kept.r[1 - k] > 0.0) && cost(n, without) <= limit) kept = without;
+        }
+        m.cornersInsideCurve = true;
+        for (int k : {0, 1}) {
+            if (!(kept.r[k] > 0.0)) continue;
+            m.sections.push_back(ChipBeadSection{kept.r[k] / kept.p[k], kept.r[k]});
+            if (!(kept.p[k] > w_.front() * (1.0 + 1e-9)) || !(kept.p[k] < w_.back())) m.cornersInsideCurve = false;
+        }
+        if (m.capacitorPlace == BeadCapacitorPlace::ACROSS_FIRST_SECTION && !(kept.r[0] > 0.0))
+            m.capacitorPlace = BeadCapacitorPlace::NONE;          // it was across the section left out
+        if (m.capacitorPlace != BeadCapacitorPlace::NONE) {
+            m.capacitance = kept.c;
+            // With one section left the two places are the same network.
+            if (m.sections.size() == 1) m.capacitorPlace = BeadCapacitorPlace::ACROSS_BOTH_SECTIONS;
+        }
+        double sum = 0.0;
+        for (size_t i = 0; i < w_.size(); ++i) {
+            if (!(c_.z[i] > 0.0)) continue;
+            const Cx z = impedance(m, w_[i]);
+            const double error = std::fabs(std::hypot(z.re, z.im) / c_.z[i] - 1.0);
+            sum += error * error;
+            m.maxImpedanceError = std::max(m.maxImpedanceError, error);
+        }
+        m.rmsImpedanceError = std::sqrt(sum / static_cast<double>(c_.impedancePoints));
+        m.withinTarget = m.rmsImpedanceError <= BEAD_IMPEDANCE_ERROR_TARGET;
+        return m;
+    }
+
+private:
+    static constexpr int MAX_ITERATIONS = 100, SCREEN_ITERATIONS = 20;
+    static constexpr size_t FINALISTS = 3, SCREEN_POINTS = 50;
+    struct Elements { double p[2], r[2], c; };
+
+    static Elements elements(const BeadNetwork& n) {
+        return Elements{{std::exp(n.q[0]), std::exp(n.q[2])}, {std::exp(n.q[1]), std::exp(n.q[3])},
+                        n.place == BeadCapacitorPlace::NONE ? 0.0 : std::exp(n.q[4])};
+    }
+
+    // |Z| errors are those of the elements reported, so they are computed from the model.
+    static Cx impedance(const ChipBeadModel& m, double w) {
+        Cx sum;
+        for (size_t k = 0; k < m.sections.size(); ++k) {
+            const bool own = k == 0 && m.capacitorPlace == BeadCapacitorPlace::ACROSS_FIRST_SECTION;
+            sum = sum + Cx{1.0 / m.sections[k].resistance, (own ? w * *m.capacitance : 0.0) - 1.0 / (w * m.sections[k].inductance)}.inverse();
+        }
+        if (m.capacitorPlace == BeadCapacitorPlace::ACROSS_BOTH_SECTIONS)
+            sum = (sum.inverse() + Cx{0.0, w * *m.capacitance}).inverse();
+        sum.re += m.dcResistance;
+        return sum;
+    }
+
+    // Z(j w) of the network, and its derivatives by the five parameters. r = 0: the section is a short.
+    Cx impedance(const BeadNetwork& n, const Elements& e, double w, Cx* d) const {
+        Cx sum;
+        for (int k = 0; k < 2; ++k) {
+            if (!(e.r[k] > 0.0)) continue;
+            const double g = 1.0 / e.r[k], bl = e.p[k] * g / w;                   // 1/R and 1/(w L)
+            const double bc = k == 0 && n.place == BeadCapacitorPlace::ACROSS_FIRST_SECTION ? w * e.c : 0.0;
+            const Cx z = Cx{g, bc - bl}.inverse();
+            sum = sum + z;
+            if (d) {
+                const Cx z2 = z * z;
+                d[2 * k] = z2 * Cx{0.0, bl};                                      // by ln(corner), R fixed
+                d[2 * k + 1] = z2 * Cx{g, -bl};                                   // by ln(R), corner fixed
+                if (k == 0) d[4] = z2 * Cx{0.0, -bc};
+            }
+        }
+        if (n.place == BeadCapacitorPlace::ACROSS_BOTH_SECTIONS && e.c > 0.0) {
+            const double bc = w * e.c;
+            const Cx across = Cx{1.0 - bc * sum.im, bc * sum.re}.inverse();       // 1/(1 + jwC Z)
+            const Cx z = sum * across;
+            if (d) {
+                const Cx chain = across * across;
+                for (int i = 0; i < 4; ++i) d[i] = d[i] * chain;
+                d[4] = z * z * Cx{0.0, -bc};
+            }
+            sum = z;
+        }
+        sum.re += rdc_;
+        return sum;
+    }
+
+    // The two residuals of a point: |Z| and R, both relative to the maker's |Z|. Where only R is stated, R relative to
+    // the |Z| that R makes with the network's own reactance.
+    double cost(const BeadNetwork& n, const Elements& e, size_t stride = 1) const {
+        double sum = 0.0;
+        for (size_t i = 0; i < w_.size(); i += stride) {
+            const Cx z = impedance(n, e, w_[i], nullptr);
+            const double dr = z.re - c_.r[i];
+            if (c_.z[i] > 0.0) {
+                const double dz = std::sqrt(z.re * z.re + z.im * z.im) - c_.z[i];
+                sum += (dz * dz + dr * dr) / (c_.z[i] * c_.z[i]);
+            } else {
+                sum += dr * dr / (c_.r[i] * c_.r[i] + z.im * z.im);
+            }
+        }
+        return sum;
+    }
+
+    // Levenberg-Marquardt inside the search box, on every stride-th point.
+    void refine(BeadNetwork& n, int iterations, size_t stride) const {
+        constexpr double CONVERGED = 1e-5;                // relative gain of one step
+        const size_t m = n.size();
+        n.cost = cost(n, elements(n), stride);
+        double damping = 1e-2;
+        for (int it = 0; it < iterations; ++it) {
+            double a[5][5] = {}, g[5] = {};
+            const Elements e = elements(n);
+            for (size_t i = 0; i < w_.size(); i += stride) {
+                Cx d[5];
+                const Cx z = impedance(n, e, w_[i], d);
+                const double dr = z.re - c_.r[i];
+                double j1[5] = {}, j2[5] = {}, e1 = 0.0, e2 = 0.0;
+                if (c_.z[i] > 0.0) {
+                    const double abs = std::sqrt(z.re * z.re + z.im * z.im), scale = 1.0 / c_.z[i];
+                    e1 = (abs - c_.z[i]) * scale;
+                    e2 = dr * scale;
+                    for (size_t k = 0; k < m; ++k) {
+                        j1[k] = (z.re * d[k].re + z.im * d[k].im) / abs * scale;
+                        j2[k] = d[k].re * scale;
+                    }
+                } else {
+                    const double size2 = c_.r[i] * c_.r[i] + z.im * z.im, scale = 1.0 / std::sqrt(size2);
+                    e2 = dr * scale;
+                    for (size_t k = 0; k < m; ++k) j2[k] = (d[k].re - dr * z.im * d[k].im / size2) * scale;
+                }
+                for (size_t k = 0; k < m; ++k) {
+                    g[k] += j1[k] * e1 + j2[k] * e2;
+                    for (size_t l = 0; l <= k; ++l) a[k][l] += j1[k] * j1[l] + j2[k] * j2[l];
+                }
+            }
+            // A parameter on the edge of the box that wants to leave it stays there for this step.
+            bool fixed[5] = {};
+            for (size_t k = 0; k < m; ++k)
+                fixed[k] = (n.q[k] <= low_[k] && g[k] > 0.0) || (n.q[k] >= high_[k] && g[k] < 0.0);
+            bool improved = false;
+            const double before = n.cost;
+            for (int attempt = 0; attempt < 10 && !improved; ++attempt) {
+                double step[5];
+                if (solve(a, g, fixed, m, damping, step)) {
+                    BeadNetwork t = n;
+                    for (size_t k = 0; k < m; ++k) t.q[k] = std::clamp(n.q[k] - std::clamp(step[k], -2.0, 2.0), low_[k], high_[k]);
+                    t.cost = cost(t, elements(t), stride);
+                    if (t.cost < n.cost) { n = t; improved = true; }
+                }
+                damping = improved ? std::max(1e-9, damping * 0.2) : damping * 6.0;
+            }
+            if (!improved || before - n.cost <= CONVERGED * before) return;
+        }
+    }
+
+    // (A + damping diag A) step = g by Cholesky, the fixed parameters left out.
+    static bool solve(const double (&a)[5][5], const double (&g)[5], const bool (&fixed)[5], size_t m, double damping,
+                      double (&step)[5]) {
+        double l[5][5] = {};
+        for (size_t i = 0; i < m; ++i) {
+            for (size_t k = 0; k <= i; ++k) {
+                double s = fixed[i] || fixed[k] ? (i == k ? 1.0 : 0.0) : a[i][k];
+                if (i == k && !fixed[i]) s += damping * a[i][i] + 1e-12;
+                for (size_t j = 0; j < k; ++j) s -= l[i][j] * l[k][j];
+                if (i == k) {
+                    if (!(s > 0.0)) return false;
+                    l[i][i] = std::sqrt(s);
+                } else {
+                    l[i][k] = s / l[k][k];
+                }
+            }
+        }
+        for (size_t i = 0; i < m; ++i) {
+            step[i] = fixed[i] ? 0.0 : g[i];
+            for (size_t k = 0; k < i; ++k) step[i] -= l[i][k] * step[k];
+            step[i] /= l[i][i];
+        }
+        for (size_t i = m; i-- > 0;) {
+            for (size_t k = i + 1; k < m; ++k) step[i] -= l[k][i] * step[k];
+            step[i] /= l[i][i];
+        }
+        return true;
+    }
+
+    // The starting sections: the best pair of corners on a coarse grid over the rising part of the curve (up to the
+    // |Z| peak, where the reactance is still inductive). For a pair of corners the two resistances are a linear
+    // least-squares problem on R and X, solved in closed form.
+    std::array<double, 5> corner_search() const {
+        constexpr int GRID_PER_DECADE = 4;
+        const double lo = low_[0], hi = std::log(w_[c_.peak]);
+        const int steps = std::max(2, static_cast<int>(std::ceil((hi - lo) / std::log(10.0) * GRID_PER_DECADE)));
+        struct Column { std::vector<double> re, im; double self = 0.0, target = 0.0; };
+        std::vector<Column> columns(steps + 1);
+        std::vector<size_t> points;
+        for (size_t i = 0; i <= c_.peak; ++i)
+            if (c_.z[i] > 0.0) points.push_back(i);
+        auto corner = [&](int i) { return lo + (hi - lo) * i / steps; };
+        for (int i = 0; i <= steps; ++i) {
+            const double p = std::exp(corner(i));
+            Column& k = columns[i];
+            for (size_t j : points) {
+                const double w = w_[j], scale = 1.0 / (w * w + p * p) / c_.z[j];
+                k.re.push_back(w * w * scale);
+                k.im.push_back(w * p * scale);
+                const double x = std::sqrt(std::max(0.0, c_.z[j] * c_.z[j] - c_.r[j] * c_.r[j]));
+                k.self += k.re.back() * k.re.back() + k.im.back() * k.im.back();
+                k.target += (k.re.back() * (c_.r[j] - rdc_) + k.im.back() * x) / c_.z[j];
+            }
+        }
+        double best = 0.0;                                // the cost saved, against no section at all
+        std::array<double, 5> q{corner(steps / 3), std::log(0.5 * zPeak_), corner(steps), std::log(0.5 * zPeak_), 0.0};
+        for (int i = 0; i <= steps; ++i)
+            for (int k = i + 1; k <= steps; ++k) {
+                const Column &a = columns[i], &b = columns[k];
+                double cross = 0.0;
+                for (size_t j = 0; j < points.size(); ++j) cross += a.re[j] * b.re[j] + a.im[j] * b.im[j];
+                const double det = a.self * b.self - cross * cross;
+                const double r1 = (a.target * b.self - b.target * cross) / det;
+                const double r2 = (b.target * a.self - a.target * cross) / det;
+                if (!(r1 > 0.0) || !(r2 > 0.0)) continue;
+                const double saved = r1 * a.target + r2 * b.target;
+                if (saved > best) { best = saved; q = {corner(i), std::log(r1), corner(k), std::log(r2), 0.0}; }
+            }
+        for (size_t i = 0; i < 4; ++i) q[i] = std::clamp(q[i], low_[i], high_[i]);
+        return q;
+    }
+
+    const BeadCurve& c_;
+    double rdc_, zPeak_;
+    std::vector<double> w_;
+    std::array<double, 5> low_, high_;
+};
+
+// The model described at ChipBeadModel (MasConverter.hpp), in the order of its rule.
+ChipBeadModel fit_chip_bead(const BeadCurve& c, double statedDcResistance, bool onlyMaximumStated) {
+    auto smallest = [&](double rdc) {
+        const BeadFit fit(c, rdc);
+        const BeadNetwork plain = fit.sections();
+        ChipBeadModel m = fit.model(plain);
+        if (c.peak + 1 == c.f.size() && m.withinTarget) return m;      // |Z| rises to the end of the curve
+        const BeadNetwork withC = fit.with_capacitor(plain);
+        return withC.cost < plain.cost ? fit.model(withC) : m;
+    };
+    ChipBeadModel m = smallest(statedDcResistance);
+    m.dcResistanceSource = BeadDcResistanceSource::STATED;
+    if (!m.withinTarget && onlyMaximumStated && c.r.front() < statedDcResistance) {
+        ChipBeadModel measured = smallest(c.r.front());
+        measured.dcResistanceSource = BeadDcResistanceSource::MEASURED_AT_LOWEST_FREQUENCY;
+        if (measured.withinTarget) m = std::move(measured);
+    }
+    m.impedancePoints = c.impedancePoints;
+    m.resistanceOnlyPoints = c.f.size() - c.impedancePoints;
     m.frequencyMin = c.f.front();
     m.frequencyMax = c.f.back();
-    m.curveFrequencyMax = c.curveFrequencyMax;
-    m.cornersInsideCurve = true;
+    m.impedanceFrequencyMax = c.f[c.lastImpedance];
     m.dcCurrentEffect = BeadDcCurrentEffect::NO_DC_CURRENT_EFFECT;
-    const std::pair<double, double> fitted[] = {{best.r1, q1}, {best.r2, q2}};
-    for (const auto& [r, q] : fitted) {
-        if (!(r > 0.0)) continue;
-        m.sections.push_back(ChipBeadSection{r / std::exp(q), r});
-        if (q == lo || q == hi) m.cornersInsideCurve = false;
-    }
-    double sum = 0.0;
-    for (size_t i = 0; i < n; ++i) {
-        double zr = rdc, zx = 0.0;
-        for (const auto& s : m.sections) {
-            const double xl = w[i] * s.inductance, d = s.resistance * s.resistance + xl * xl;
-            zr += s.resistance * xl * xl / d;
-            zx += s.resistance * s.resistance * xl / d;
-        }
-        const double error = std::fabs(std::hypot(zr, zx) / std::hypot(c.r[i], c.x[i]) - 1.0);
-        sum += error * error;
-        m.maxImpedanceError = std::max(m.maxImpedanceError, error);
-    }
-    m.rmsImpedanceError = std::sqrt(sum / static_cast<double>(n));
     return m;
 }
 
@@ -476,10 +730,15 @@ json datasheet_atom(const json& peas, size_t nsec, const std::string& name, std:
 
     if (subtype == "chipBead") {
         // A bead states no inductance: its model is fitted to its impedance curve. The atom carries the first
-        // section's inductance; mas_lower adds the section resistances and the second section.
+        // section's inductance; mas_lower adds the section resistances, the second section and the capacitor.
         const BeadCurve curve = bead_curve(e, name);
         dcr = winding_resistances(e, nsec, subtype, name);
-        out.chipBead = fit_chip_bead(curve, dcr.at(0), name);
+        const json& stated = e.at("dcResistance");
+        const bool onlyMaximum = stated.is_object() && stated.contains("maximum") && !stated.at("maximum").is_null()
+            && (!stated.contains("nominal") || stated.at("nominal").is_null())
+            && (!stated.contains("minimum") || stated.at("minimum").is_null());
+        out.chipBead = fit_chip_bead(curve, dcr.at(0), onlyMaximum);
+        dcr.at(0) = out.chipBead->dcResistance;
         return make_magnetic_atom(out.chipBead->sections.at(0).inductance, {}, json());
     }
 
@@ -745,7 +1004,8 @@ MasLowering mas_lower(const json& peas, const PEAS::Fidelity& fidelity, const st
     components.push_back(json{{"name", comp}, {"data", atomData}});
 
     // Chip bead: T is the first section's inductance; its resistance goes across it, and the second section (T2 parallel
-    // Rbead2), when the fit has one, between T and the end port.
+    // Rbead2), when the fit has one, between T and the end port. The capacitor Cbead, when the fit has one, goes across
+    // the first section or across both.
     if (out.chipBead) {
         auto endpoint = [](const std::string& component, const std::string& pin) {
             return json{{"component", component}, {"pin", pin}};
@@ -774,6 +1034,15 @@ MasLowering mas_lower(const json& peas, const PEAS::Fidelity& fidelity, const st
             connections.push_back(json{{"name", "bead_mid"}, {"endpoints", json::array({
                 endpoint(comp, "primary_end"), endpoint("Rbead1", "2"),
                 endpoint("T2", "primary_start"), endpoint("Rbead2", "1")})}});
+        }
+        if (out.chipBead->capacitorPlace != BeadCapacitorPlace::NONE) {
+            json c;
+            c["capacitor"] = json::object();
+            c["inputs"]["designRequirements"]["capacitance"]["nominal"] = out.chipBead->capacitance.value();
+            components.push_back(json{{"name", "Cbead"}, {"data", c}});
+            net("primary_start").push_back(endpoint("Cbead", "1"));
+            net(out.chipBead->capacitorPlace == BeadCapacitorPlace::ACROSS_FIRST_SECTION ? "bead_mid" : "primary_end")
+                .push_back(endpoint("Cbead", "2"));
         }
     }
 
