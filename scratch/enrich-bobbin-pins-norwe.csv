@@ -1,0 +1,334 @@
+name,reference,sheet,pin,status,reason,x_mm,y_mm,length_mm,rail_mm,rail_how,rail_measured_mm,centre_mm,footprint
+Bobbin ETD 19 vertical 10-pin (Norwe 90635-186),90635-186,90635a01.pdf,z112,written,,1.1,0.75,4.5,20.11,measured,20.107,16.6 18.2,yes
+Bobbin ETD 19 vertical 10-pin flanged (Norwe N0014-186),N0014-186,n0014a01.pdf,h115,written,,1.1,0.75,4.5,17.41,measured,17.413,16.6 18.2,yes
+Bobbin ETD 19 vertical 10-pin side-wrap (Norwe 90755-186),90755-186,90755a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 24 vertical 12-pin (Norwe 90636-186),90636-186,90636a01.pdf,z112,written,,1.1,0.75,4.5,20.8,printed,20.885,18.0 19.6,yes
+Bobbin ETD 24 vertical 12-pin flanged (Norwe N0015-186),N0015-186,n0015a01.pdf,h115,written,,1.1,0.75,4.5,18.17,measured,18.166,18.0 19.6,yes
+Bobbin ETD 24 vertical 12-pin side-wrap (Norwe 90756-186),90756-186,90756a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 29 vertical 12-pin (Norwe 90641-186),90641-186,90641a01.pdf,z113,written,,1.1,0.75,4.5,25.3,printed,25.358,19.0 21.2,yes
+Bobbin ETD 29 vertical 12-pin flanged (Norwe N0016-186),N0016-186,n0016a01.pdf,h115,written,,1.1,0.75,4.5,22.45,measured,22.454,19.0 21.2,yes
+Bobbin ETD 29 vertical 12-pin side-wrap (Norwe 90761-186),90761-186,90761a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 34 vertical 14-pin (Norwe 90642-186),90642-186,90642a01.pdf,z113,written,,1.1,0.75,4.5,26.26,measured,26.258,21.0 23.4,yes
+Bobbin ETD 34 vertical 14-pin flanged (Norwe 90628-186),90628-186,90628a01.pdf,h115,written,,1.1,0.75,4.5,23.57,measured,23.57,21.0 23.4,yes
+Bobbin ETD 34 vertical 14-pin side-wrap (Norwe 90762-186),90762-186,90762a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 39 vertical 16-pin (Norwe 90644-186),90644-186,90644a01.pdf,z113,written,,1.1,0.75,4.5,28.73,measured,28.728,25.8 28.2,yes
+Bobbin ETD 39 vertical 16-pin flanged (Norwe 90629-186),90629-186,90629a01.pdf,h115,written,,1.1,0.75,4.5,25.6,printed,25.764,25.8 28.2,yes
+Bobbin ETD 39 vertical 16-pin side-wrap (Norwe 90764-186),90764-186,90764a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 44 vertical 18-pin (Norwe 90646-186),90646-186,90646a01.pdf,z113,written,,1.1,0.75,4.5,30.53,measured,30.528,29.6 32.0,yes
+Bobbin ETD 44 vertical 20-pin (Norwe N0003-186),N0003-186,n0003a01.pdf,z113,written,,1.1,0.75,4.5,30.54,measured,30.543,29.6 32.0,no
+Bobbin ETD 44 vertical 18-pin flanged (Norwe 90630-186),90630-186,90630a01.pdf,h115,written,,1.1,0.75,4.5,27.82,measured,27.823,29.6 32.0,yes
+Bobbin ETD 44 vertical 18-pin side-wrap (Norwe 90766-186),90766-186,90766a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 49 vertical 20-pin (Norwe 90648-186),90648-186,90648a01.pdf,z113,written,,1.1,0.75,4.5,32.3,printed,32.364,32.8 35.2,yes
+Bobbin ETD 49 vertical 20-pin flanged (Norwe N0017-186),N0017-186,n0017a01.pdf,h115,written,,1.1,0.75,4.5,29.45,measured,29.449,32.8 35.2,yes
+Bobbin ETD 49 vertical 20-pin side-wrap (Norwe 90768-186),90768-186,90768a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 54 vertical 22-pin (Norwe 90650-186),90650-186,90650a01.pdf,z113,written,,1.1,0.75,4.5,34.25,measured,34.255,37.0 39.4,yes
+Bobbin ETD 54 vertical 22-pin flanged (Norwe N0018-186),N0018-186,n0018a01.pdf,h115,written,,1.1,0.75,4.5,31.55,measured,31.549,37.0 39.4,yes
+Bobbin ETD 54 vertical 22-pin side-wrap (Norwe 90769-186),90769-186,90769a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 59 vertical 24-pin (Norwe 90652-186),90652-186,90652a01.pdf,z113,written,,1.1,0.75,4.5,36.46,measured,36.457,41.4 43.8,yes
+Bobbin ETD 59 vertical 24-pin flanged (Norwe 90633-186),90633-186,90633a01.pdf,h115,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 59 vertical 24-pin side-wrap (Norwe 90634-186),90634-186,90634a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 19 horizontal lr 10-pin (Norwe N0001-186),N0001-186,n0001a01.pdf,z112,written,,1.1,0.75,4.5,13.74,measured,13.742,7.8 9.4,yes
+Bobbin ETD 19 horizontal lr 2-chamber 10-pin (Norwe N0002-186),N0002-186,n0001a01.pdf,z112,written,,1.1,0.75,4.5,13.74,measured,13.742,7.8 9.4,yes
+Bobbin ETD 19 horizontal 10-pin (Norwe 90770-186),90770-186,90770a01.pdf,z112,written,,1.1,0.75,4.5,13.3,measured,13.303,7.8 8.0 9.4 14.4,yes
+Bobbin ETD 19 horizontal 10-pin side-wrap (Norwe 90772-186),90772-186,90772a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 24 horizontal lr 12-pin (Norwe 90571-186),90571-186,90571a01.pdf,z112,written,,1.1,0.75,4.5,14.06,measured,14.064,8.9 10.5 17.9,yes
+Bobbin ETD 24 horizontal lr 2-chamber 12-pin (Norwe 90596-186),90596-186,90596a01.pdf,z112,written,,1.1,0.75,4.5,14.06,measured,14.064,8.9 10.5 17.9,yes
+Bobbin ETD 24 horizontal 12-pin (Norwe 90771-186),90771-186,90771a01.pdf,z112,written,,1.1,0.75,4.5,13.89,measured,13.895,8.9 9.1 10.5 17.9,yes
+Bobbin ETD 24 horizontal 12-pin side-wrap (Norwe 90774-186),90774-186,90774a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 29 horizontal lr 12-pin (Norwe N0005-186),N0005-186,n0005a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal lr 2-chamber 12-pin (Norwe N0006-186),N0006-186,n0005a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal 12-pin (Norwe 90778-186),90778-186,90778a01.pdf,z113,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal 12-pin side-wrap (Norwe 90787-186),90787-186,90787a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 29 horizontal lr 13-pin (Norwe 90572-186),90572-186,90572a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal lr 2-chamber 13-pin (Norwe 90597-186),90597-186,90572a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal lr 14-pin (Norwe 90573-186),90573-186,90573a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal lr 2-chamber 14-pin (Norwe 90598-186),90598-186,90573a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal 14-pin (Norwe 90779-186),90779-186,90779a01.pdf,z113,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 29 horizontal 14-pin side-wrap (Norwe 90777-186),90777-186,90777a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 34 horizontal lr 14-pin (Norwe 90574-186),90574-186,90574a01.pdf,z112,written,,1.1,0.75,4.5,15.71,measured,15.709,11.4 13.4,yes
+Bobbin ETD 34 horizontal lr 2-chamber 14-pin (Norwe 90599-186),90599-186,90574a01.pdf,z112,written,,1.1,0.75,4.5,15.71,measured,15.709,11.4 13.4,yes
+Bobbin ETD 34 horizontal 14-pin (Norwe 90780-186),90780-186,90780a01.pdf,z113,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 34 horizontal 14-pin side-wrap (Norwe 90788-186),90788-186,90788a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 39 horizontal lr 16-pin (Norwe 90575-186),90575-186,90575a01.pdf,z112,written,,1.1,0.75,4.5,17.26,measured,17.261,13.0 15.0 29.0,yes
+Bobbin ETD 39 horizontal lr 2-chamber 16-pin (Norwe 90600-186),90600-186,90575a01.pdf,z112,written,,1.1,0.75,4.5,17.26,measured,17.261,13.0 15.0 29.0,yes
+Bobbin ETD 39 horizontal 16-pin (Norwe 90782-186),90782-186,90782a01.pdf,z113,written,,1.1,0.75,4.5,19.71,measured,19.711,13.0 15.0,yes
+Bobbin ETD 39 horizontal 16-pin side-wrap (Norwe 90790-186),90790-186,90790a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 44 horizontal lr 18-pin (Norwe 90576-186),90576-186,90576a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 44 horizontal lr 2-chamber 18-pin (Norwe 90601-186),90601-186,90576a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 44 horizontal 18-pin (Norwe 90784-186),90784-186,90784a01.pdf,z113,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 44 horizontal 18-pin side-wrap (Norwe 90792-186),90792-186,90792a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 49 horizontal lr 20-pin (Norwe 90577-186),90577-186,90577a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 49 horizontal lr 2-chamber 20-pin (Norwe 90565-186),90565-186,90565a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 49 horizontal 20-pin (Norwe 90786-186),90786-186,90786a01.pdf,z113,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 49 horizontal 20-pin side-wrap (Norwe 90794-186),90794-186,90794a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 54 horizontal lr 24-pin (Norwe N0010-186),N0010-186,n0010a01.pdf,z112,written,,1.1,0.75,4.5,20.03,measured,20.027,19.8 22.0 39.4 39.6,yes
+Bobbin ETD 54 horizontal lr 2-chamber 24-pin (Norwe N0011-186),N0011-186,n0010a01.pdf,z112,written,,1.1,0.75,4.5,20.03,measured,20.027,19.8 22.0 39.4 39.6,yes
+Bobbin ETD 54 horizontal 24-pin (Norwe 90800-186),90800-186,90800a01.pdf,z113,written,,1.1,0.75,4.5,23.13,measured,23.129,19.8 22.0,no
+Bobbin ETD 54 horizontal 24-pin side-wrap (Norwe 90802-186),90802-186,90802a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin ETD 59 horizontal lr 26-pin (Norwe N0012-186),N0012-186,n0012a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 59 horizontal lr 2-chamber 26-pin (Norwe N0013-186),N0013-186,n0012a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin ETD 59 horizontal 26-pin (Norwe 90801-186),90801-186,90801a01.pdf,z113,written,,1.1,0.75,4.5,24.51,measured,24.51,22.6 24.8,no
+Bobbin ETD 59 horizontal 26-pin side-wrap (Norwe 90803-186),90803-186,90803a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin EER 28 horizontal 12-pin (Norwe 90585-186),90585-186,90585a01.pdf,z812,written,,0.88,0.6,5.0,14.55,printed,14.555,10.2 11.8 12.0 20.9,yes
+Bobbin EER 28L horizontal 12-pin (Norwe 90297-186),90297-186,90297a01.pdf,z812,written,,0.88,0.6,5.0,14.55,printed,14.568,10.2 11.8 12.0 20.9,yes
+Bobbin EER 35 horizontal 16-pin (Norwe 90298-186),90298-186,90298a01.pdf,z812,written,,0.88,0.6,5.0,16.4,printed,16.451,11.6 11.8 13.6 25.2,yes
+Bobbin EER 40L horizontal 16-pin (Norwe N0033-186),N0033-186,n0033a01.pdf,z812,written,,0.88,0.6,5.0,17.46,measured,17.46,13.8 14.0 15.8,yes
+Bobbin EER 42L horizontal 16-pin (Norwe N0034-186),N0034-186,n0034a01.pdf,z812,written,,0.88,0.6,5.0,18.55,printed,18.529,16.0 18.0 29.9,yes
+Bobbin EER 48 horizontal 20-pin (Norwe N0036-186),N0036-186,n0036a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EER 48L horizontal 20-pin (Norwe N0037-186),N0037-186,n0037a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EER 49L horizontal 20-pin (Norwe N0038-186),N0038-186,n0038a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EER 54L horizontal 22-pin (Norwe N0039-186),N0039-186,n0039a01.pdf,z812,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin EER 28 vertical 12-pin (Norwe N0040-186),N0040-186,n0040a01.pdf,z813,written,,0.88,0.6,5.0,16.5,measured,16.505,16.8 18.4,yes
+Bobbin EER 28L vertical 12-pin (Norwe N0041-186),N0041-186,n0041a01.pdf,z813,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EER 35 vertical 12-pin (Norwe N0042-186),N0042-186,n0042a01.pdf,z813,refused,no scale: 15 of 37 printed numbers agree on one,,,,,,,,
+Bobbin EER 40 vertical 12-pin (Norwe N0043-186),N0043-186,n0043a01.pdf,z813,written,,0.88,0.6,5.0,23.8,measured,23.803,27.6 30.0,yes
+Bobbin EER 42L vertical 14-pin (Norwe N0044-186),N0044-186,n0044a01.pdf,z813,written,,0.88,0.6,5.0,23.95,measured,23.949,27.5 29.9,yes
+Bobbin EER 48 vertical 20-pin (Norwe N0046-186),N0046-186,n0046a01.pdf,z813,written,,0.88,0.6,5.0,20.01,measured,20.005,19.6 22.0,yes
+Bobbin EER 48L vertical 20-pin (Norwe 90708-186),90708-186,90708a01.pdf,z813,written,,0.88,0.6,5.0,24.5,measured,24.501,26.6 29.0,yes
+Bobbin EER 49L vertical 20-pin (Norwe N0047-186),N0047-186,n0047a01.pdf,z813,written,,0.88,0.6,5.0,29.5,measured,29.5,33.6 36.0,yes
+Bobbin EER 54L vertical 22-pin (Norwe N0048-186),N0048-186,n0048a01.pdf,z813,written,,0.88,0.6,5.0,20.83,measured,20.828,18.0 20.4,yes
+Bobbin EE 8 horizontal 6-pin (Norwe 09520-106),09520-106,09520a01.pdf,z406,written,,0.44,0.3,3.5,4.75,printed,4.751,2.5 3.5,no
+Bobbin EE 10 horizontal 8-pin (Norwe 09650-106),09650-106,09650a01.pdf,z606,written,,0.66,0.45,3.5,5.05,printed,5.053,3.1 4.3 5.7,yes
+Bobbin EE 10 horizontal 8-pin 2-chamber (Norwe N0100-106),N0100-106,09650a01.pdf,z606,written,,0.66,0.45,3.5,5.05,printed,5.053,3.1 4.3 5.7,yes
+Bobbin EE 12.6 horizontal 6-pin (Norwe 92033-181),92033-181,92033a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z609",,,,,,,,
+Bobbin EE 12.6 horizontal 6-pin 5mm (Norwe 09740-106),09740-106,09740a01.pdf,z608,written,,0.66,0.45,5.5,5.4,printed,5.333,4.0 5.2,yes
+Bobbin EE 12.6 horizontal 6-pin 5mm 2-chamber (Norwe 09741-106),09741-106,09740a01.pdf,z608,written,,0.66,0.45,5.5,5.4,printed,5.333,4.0 5.2,yes
+Bobbin EE 12.6 horizontal 6-pin 5mm 2-chamber-s (Norwe 09742-106),09742-106,09740a01.pdf,z608,written,,0.66,0.45,5.5,5.4,printed,5.333,4.0 5.2,yes
+Bobbin EE 12.6 horizontal 8-pin (Norwe 09750-047),09750-047,09750a01.pdf,z808,written,,0.88,0.6,3.5,7.6,printed,7.602,4.0 5.0,yes
+Bobbin EE 12.6 horizontal 8-pin 2-chamber (Norwe 09751-047),09751-047,09750a01.pdf,z808,written,,0.88,0.6,3.5,7.6,printed,7.602,4.0 5.0,yes
+Bobbin EE 12.6 horizontal 10-pin 2.54mm (Norwe 09770-106),09770-106,09770a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z608",,,,,,,,
+Bobbin EE 12.6 horizontal 10-pin 2.54mm 2-chamber (Norwe 09771-106),09771-106,09770a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z608",,,,,,,,
+Bobbin EE 12.6 horizontal 6-pin 3.81mm (Norwe 09775-106),09775-106,09775a01.pdf,z608,written,,0.66,0.45,3.5,7.55,printed,7.552,3.9 5.1,no
+Bobbin EE 12.6 horizontal 6-pin 3.81mm 2-chamber (Norwe N0098-106),N0098-106,n0098a01.pdf,z608,written,,0.66,0.45,3.5,7.55,printed,7.552,3.9 5.1,no
+Bobbin EE 12.6-5 horizontal 10-pin (Norwe 09760-024),09760-024,09760a01.pdf,,refused,"two pin options the sheet does not tell apart: h608, h610",,,,,,,,
+Bobbin EE 16 horizontal 6-pin 3.75mm (Norwe 09820-024),09820-024,09820a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.553,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm 6-3k (Norwe 09822-024),09822-024,09820a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.553,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm variant-a (Norwe N0099-024),N0099-024,n0099a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm Zen (Norwe N0099-243),N0099-243,n0099a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm 2-chamber (Norwe 92062-024),92062-024,92062a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm 2-chamber Zen (Norwe 92062-243),92062-243,92062a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm (Norwe 09825-024),09825-024,09825a01.pdf,z808,written,,0.88,0.6,5.5,5.55,printed,5.551,4.9 6.0 11.1,yes
+Bobbin EE 16 horizontal 6-pin 5.0mm (Norwe 09850-024),09850-024,09850a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.1 11.1,yes
+Bobbin EE 16 horizontal 6-pin 5.0mm 2-chamber (Norwe 09851-024),09851-024,09850a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.552,4.9 6.1 11.1,yes
+Bobbin EE 16 horizontal 6-pin 3.75mm-c (Norwe 09845-024),09845-024,09845a01.pdf,z608,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin EE 16 horizontal 10-pin 2.54mm (Norwe 09860-024),09860-024,09860a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.566,4.9 6.2 11.1,yes
+Bobbin EE 16 horizontal 14-pin 2.54mm A3X2G10 (Norwe 09870-181),09870-181,09870a01.pdf,z608,written,,0.66,0.45,5.5,5.55,printed,5.565,4.9 6.2 11.1,yes
+Bobbin EE 16 horizontal 10-pin 2.5mm (Norwe 09823-106),09823-106,09823a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z609",,,,,,,,
+Bobbin EE 16 horizontal 10-pin 2.5mm 2-chamber (Norwe 09824-106),09824-106,09823a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z609",,,,,,,,
+Bobbin EE 16 horizontal 6-pin 3.81mm (Norwe N0101-106),N0101-106,n0101a01.pdf,z607,written,,0.66,0.45,3.5,7.05,printed,7.054,4.9 6.1,yes
+Bobbin EE 16 horizontal 6-pin 3.81mm 2-chamber (Norwe N0102-106),N0102-106,n0101a01.pdf,z607,written,,0.66,0.45,3.5,7.05,printed,7.054,4.9 6.1,yes
+Bobbin EE 16 horizontal 8-pin 3.81mm-de (Norwe 09867-106),09867-106,09867a01.pdf,z608,written,,0.66,0.45,3.5,8.15,printed,8.152,4.9 6.1,yes
+Bobbin EE 16 horizontal 8-pin 3.81mm-de 2-chamber (Norwe 09868-106),09868-106,09867a01.pdf,z608,written,,0.66,0.45,3.5,8.15,printed,8.152,4.9 6.1,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm (Norwe 09950-024),09950-024,09950a01.pdf,z808,written,,0.88,0.6,5.0,6.95,printed,6.95,6.1 7.3 13.9,no
+Bobbin EE 20 horizontal 8-pin 5.0mm 2-chamber (Norwe 09951-024),09951-024,09950a01.pdf,z808,written,,0.88,0.6,5.0,6.95,printed,6.95,6.1 7.3 13.9,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm (Norwe 09970-024),09970-024,09970a01.pdf,z608,written,,0.66,0.45,3.5,8.55,printed,8.553,6.1 7.5,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm 2-chamber (Norwe 09971-024),09971-024,09970a01.pdf,z608,written,,0.66,0.45,3.5,8.55,printed,8.553,6.1 7.5,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm-gg (Norwe 09978-024),09978-024,09978a01.pdf,z808,refused,two views give different rail positions,,,,,,,,
+Bobbin EE 20 horizontal 8-pin 5.0mm-gg 2-chamber (Norwe 09979-024),09979-024,09978a01.pdf,z808,refused,two views give different rail positions,,,,,,,,
+Bobbin EE 20 horizontal 8-pin 5.0mm-b (Norwe 09976-106),09976-106,09976a01.pdf,z808,written,,0.88,0.6,3.5,8.55,printed,8.553,6.1 7.5,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm-b 2-chamber (Norwe 09977-106),09977-106,09976a01.pdf,z808,written,,0.88,0.6,3.5,8.55,printed,8.553,6.1 7.5,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm (Norwe N0103-106),N0103-106,n0103a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.654,6.1 7.6,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm 2-chamber (Norwe N0104-106),N0104-106,n0103a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.654,6.1 7.6,yes
+Bobbin EE 20 horizontal 10-pin 3.81mm (Norwe 09985-106),09985-106,09985a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.651,6.1 7.6,yes
+Bobbin EE 20 horizontal 10-pin 3.81mm 2-chamber (Norwe 09986-106),09986-106,09985a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.651,6.1 7.6,yes
+Bobbin EE 20 horizontal 6-pin 2.5mm (Norwe 10037-106),10037-106,10037a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm 2-chamber (Norwe N0105-106),N0105-106,10037a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm-f (Norwe 10050-106),10050-106,10050a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm-f 2-chamber (Norwe 10051-106),10051-106,10050a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm-g (Norwe 10055-106),10055-106,10055a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm-g 2-chamber (Norwe 10056-106),10056-106,10055a01.pdf,,refused,"two pin options the sheet does not tell apart: z608, z609",,,,,,,,
+Bobbin EE 20 horizontal 8-pin 5.0mm-a (Norwe 92059-024),92059-024,92059a01.pdf,f810,written,,0.8,0.8,3.5,8.55,printed,8.577,6.1 7.3,yes
+Bobbin EE 20 horizontal 8-pin 5.0mm-a 2-chamber (Norwe 92038-024),92038-024,92059a01.pdf,f810,written,,0.8,0.8,3.5,8.55,printed,8.577,6.1 7.3,yes
+Bobbin EE 20 horizontal 6-pin 2.5mm x2g5 (Norwe 10045-017),10045-017,10045a01.pdf,,refused,"two pin options the sheet does not tell apart: h608, h610",,,,,,,,
+Bobbin EE 20 horizontal 6-pin 2.5mm x2g5 2-chamber (Norwe 10046-017),10046-017,10045a01.pdf,,refused,"two pin options the sheet does not tell apart: h608, h610",,,,,,,,
+Bobbin EE 25 horizontal 8-pin 5.0mm (Norwe 10172-024),10172-024,10172a01.pdf,z808,written,,0.88,0.6,5.0,8.65,printed,8.648,7.8 9.2 17.3,no
+Bobbin EE 25 horizontal 8-pin 5.0mm 2-chamber (Norwe 10173-024),10173-024,10172a01.pdf,z808,written,,0.88,0.6,5.0,8.65,printed,8.648,7.8 9.2 17.3,no
+Bobbin EE 25 horizontal 10-pin 5.08mm (Norwe 10220-024),10220-024,10220a01.pdf,z808,written,,0.88,0.6,5.0,8.45,printed,8.421,7.8 9.3 16.9,yes
+Bobbin EE 25 horizontal 10-pin 5.08mm 2-chamber (Norwe 10221-024),10221-024,10220a01.pdf,z808,written,,0.88,0.6,5.0,8.45,printed,8.421,7.8 9.3 16.9,yes
+Bobbin EE 25 horizontal 8-pin 5.0mm-gi (Norwe 10185-024),10185-024,10185a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 horizontal 8-pin 5.0mm-gi 2-chamber (Norwe 10186-024),10186-024,10185a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 horizontal 10-pin 5.08mm-d (Norwe 10175-106),10175-106,10175a01.pdf,z809,written,,0.88,0.6,3.5,11.55,printed,11.557,7.7,yes
+Bobbin EE 25 horizontal 10-pin 5.08mm-b 2-chamber (Norwe 10176-106),10176-106,10175a01.pdf,z809,written,,0.88,0.6,3.5,11.55,printed,11.557,7.7,yes
+Bobbin EE 25 horizontal 10-pin 5.08mm-a (Norwe 10225-024),10225-024,10225a01.pdf,x811,written,,0.8,0.8,3.5,10.15,printed,10.155,7.7 9.3,yes
+Bobbin EE 25 horizontal 10-pin 5.08mm-a 2-chamber (Norwe 10227-024),10227-024,10225a01.pdf,x811,written,,0.8,0.8,3.5,10.15,printed,10.155,7.7 9.3,yes
+Bobbin EE 25-11 horizontal 8-pin 5.0mm (Norwe 10197-024),10197-024,10197a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 32 horizontal 12-pin 5.08mm (Norwe 10750-024),10750-024,10750a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 32 horizontal 12-pin 5.08mm 2-chamber-s (Norwe 10751-024),10751-024,10750a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 32 horizontal 12-pin 5.08mm 2-chamber (Norwe 10752-024),10752-024,10750a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 32 horizontal 14-pin 5.08mm-mk (Norwe 10567-106),10567-106,10567a01.pdf,z810,written,,0.88,0.6,3.5,14.7,printed,14.726,9.8,yes
+Bobbin EE 32 horizontal 14-pin 5.08mm-mk 2-chamber (Norwe 10568-106),10568-106,10567a01.pdf,z810,written,,0.88,0.6,3.5,14.7,printed,14.726,9.8,yes
+Bobbin EE 12.6 horizontal longer-creepage 10-pin 2.54mm (Norwe N0136-106),N0136-106,n0136a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 12.6 horizontal longer-creepage 10-pin 2.54mm 2-chamber (Norwe N0137-106),N0137-106,n0137a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 12.6 horizontal longer-creepage 6-pin 3.81mm (Norwe N0138-106),N0138-106,n0138a01.pdf,z608,written,,0.66,0.45,3.5,7.55,printed,7.557,3.9 5.1,no
+Bobbin EE 12.6 horizontal longer-creepage 6-pin 3.81mm 2-chamber (Norwe N0139-106),N0139-106,n0139a01.pdf,z608,written,,0.66,0.45,3.5,7.55,printed,7.557,3.9 5.1,no
+Bobbin EE 16 horizontal longer-creepage 10-pin 2.5mm (Norwe 09863-106),09863-106,09863a01.pdf,z607,written,,0.66,0.45,3.5,7.05,printed,7.051,4.9 6.1,yes
+Bobbin EE 16 horizontal longer-creepage 10-pin 2.5mm 2-chamber (Norwe 09864-106),09864-106,09864a01.pdf,z607,written,,0.66,0.45,3.5,7.05,printed,7.051,4.9 6.1,yes
+Bobbin EE 16 horizontal longer-creepage 6-pin 3.81mm (Norwe 09873-106),09873-106,09873a01.pdf,z608,written,,0.66,0.45,3.5,8.15,printed,8.158,4.9 6.1,no
+Bobbin EE 16 horizontal longer-creepage 6-pin 3.81mm 2-chamber (Norwe 09874-106),09874-106,09874a01.pdf,z608,written,,0.66,0.45,3.5,8.15,printed,8.158,4.9 6.1,no
+Bobbin EE 20 horizontal longer-creepage 8-pin 3.81mm (Norwe 09990-106),09990-106,09990a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.659,6.1 7.6,no
+Bobbin EE 20 horizontal longer-creepage 8-pin 3.81mm 2-chamber (Norwe 09991-106),09991-106,09991a01.pdf,z809,written,,0.88,0.6,3.5,9.65,printed,9.656,6.1 7.6,no
+Bobbin EE 25 horizontal longer-creepage 10-pin 5.08mm (Norwe 10165-106),10165-106,10165a01.pdf,z809,written,,0.88,0.6,3.5,11.55,printed,11.554,7.7,yes
+Bobbin EE 25 horizontal longer-creepage 10-pin 5.08mm 2-chamber (Norwe 10166-106),10166-106,10166a01.pdf,z809,written,,0.88,0.6,3.5,11.55,printed,11.554,7.7,yes
+Bobbin EE 8 vertical 6-pin (Norwe N0106-106),N0106-106,n0106a01.pdf,z607,written,,0.66,0.45,3.5,6.15,printed,6.152,4.3 5.3,no
+Bobbin EE 10 vertical 6-pin (Norwe 09640-024),09640-024,09640a01.pdf,z608,written,,0.66,0.45,5.0,6.65,printed,6.651,5.5 6.7,no
+Bobbin EE 12.6 vertical 6-pin 3.81mm (Norwe 09785-106),09785-106,09785a01.pdf,z608,written,,0.66,0.45,3.5,8.95,printed,8.951,7.5 8.7,yes
+Bobbin EE 12.6 vertical 6-pin 3.81mm 2-chamber (Norwe 09786-106),09786-106,09785a01.pdf,z608,written,,0.66,0.45,3.5,8.95,printed,8.951,7.5 8.7,yes
+Bobbin EE 16 vertical 6-pin 3.75mm (Norwe 09840-024),09840-024,09840a01.pdf,z608,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 16 vertical 6-pin 3.75mm 2-chamber (Norwe 09841-024),09841-024,09840a01.pdf,z608,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 16 vertical 8-pin 3.81mm (Norwe 09875-106),09875-106,09875a01.pdf,z607,written,,0.66,0.45,3.5,10.6,printed,10.578,10.0 11.2,yes
+Bobbin EE 16 vertical 8-pin 3.81mm 2-chamber (Norwe 09876-106),09876-106,09876a01.pdf,z607,written,,0.66,0.45,3.5,10.6,printed,10.578,10.0 11.2,yes
+Bobbin EE 16 vertical 6-pin 3.75mm-4 (Norwe 92245-106),92245-106,92245a01.pdf,z608,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 16 vertical 6-pin 3.75mm-4 2-chamber (Norwe 92246-106),92246-106,92245a01.pdf,z608,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 16 vertical 6-pin 3.75mm-9 (Norwe 09847-106),09847-106,09847a01.pdf,z608,written,,0.66,0.45,3.5,10.6,printed,10.603,10.0 11.2,yes
+Bobbin EE 16 vertical 6-pin 3.75mm-9 2-chamber (Norwe 09848-106),09848-106,09847a01.pdf,z608,written,,0.66,0.45,3.5,10.6,printed,10.603,10.0 11.2,yes
+Bobbin EE 20 vertical 6-pin 5.0mm (Norwe 09930-024),09930-024,09930a01.pdf,z808,written,,0.88,0.6,5.0,10.0,printed,10.004,12.4 13.6,yes
+Bobbin EE 20 vertical 6-pin 5.0mm 2-chamber (Norwe 09931-024),09931-024,09930a01.pdf,z808,written,,0.88,0.6,5.0,10.0,printed,10.004,12.4 13.6,yes
+Bobbin EE 20 vertical 6-pin 5.0mm-9 (Norwe 09946-106),09946-106,09946a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 20 vertical 6-pin 5.0mm-9 2-chamber (Norwe 09947-106),09947-106,09946a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 20 vertical 10-pin 3.81mm (Norwe 09987-106),09987-106,09987a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.857,12.5 13.7,yes
+Bobbin EE 20 vertical 10-pin 3.81mm 2-chamber (Norwe 09988-106),09988-106,09987a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.857,12.5 13.7,yes
+Bobbin EE 20 vertical 6-pin 5.0mm-a (Norwe 09936-024),09936-024,09936a01.pdf,h811,written,,0.88,0.6,3.5,11.2,printed,11.25,12.4 13.6,yes
+Bobbin EE 25 vertical 6-pin 5.0mm-a3 (Norwe 10141-024),10141-024,10141a01.pdf,z808,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 vertical 6-pin 5.0mm-a5 (Norwe 10151-024),10151-024,10151a01.pdf,z808,written,,0.88,0.6,4.2,12.5,printed,12.506,15.5 17.1 23.4 25.0,yes
+Bobbin EE 25 vertical 6-pin 5.0mm-a5 2-chamber (Norwe 10162-024),10162-024,10151a01.pdf,z808,written,,0.88,0.6,4.2,12.5,printed,12.506,15.5 17.1 23.4 25.0,yes
+Bobbin EE 25 vertical 8-pin 7.5mm (Norwe 10340-106),10340-106,10340a01.pdf,z810,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 vertical 8-pin 7.5mm 2-chamber (Norwe 10341-106),10341-106,10340a01.pdf,z810,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 vertical 10-pin 5.08mm (Norwe 10156-106),10156-106,10156a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 32 vertical 6-pin 7.5mm (Norwe 10560-024),10560-024,10560a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 12.6 vertical longer-creepage 6-pin 3.81mm (Norwe N0169-106),N0169-106,n0169a01.pdf,z608,written,,0.66,0.45,3.5,8.95,printed,8.952,7.5 8.7,yes
+Bobbin EE 12.6 vertical longer-creepage 6-pin 3.81mm 2-chamber (Norwe N0176-106),N0176-106,n0176a01.pdf,z608,written,,0.66,0.45,3.5,8.95,printed,8.952,7.5 8.7,yes
+Bobbin EE 16 vertical longer-creepage 6-pin 3.75mm (Norwe 09885-106),09885-106,09885a01.pdf,z608,written,,0.66,0.45,3.5,10.6,printed,10.635,10.0 11.2,yes
+Bobbin EE 16 vertical longer-creepage 6-pin 3.75mm 2-chamber (Norwe 09886-106),09886-106,09886a01.pdf,z608,written,,0.66,0.45,3.5,10.6,printed,10.637,10.0 11.2,yes
+Bobbin EE 16 vertical longer-creepage 8-pin 3.81mm (Norwe 09895-106),09895-106,09895a01.pdf,z607,written,,0.66,0.45,3.5,10.6,printed,10.575,10.0 11.2,yes
+Bobbin EE 16 vertical longer-creepage 8-pin 3.81mm 2-chamber (Norwe 09896-106),09896-106,09896a01.pdf,z607,written,,0.66,0.45,3.5,10.6,printed,10.575,10.0 11.2,yes
+Bobbin EE 20 vertical longer-creepage 6-pin 5.0mm (Norwe N0196-106),N0196-106,n0196a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.852,12.5 13.7,yes
+Bobbin EE 20 vertical longer-creepage 6-pin 5.0mm 2-chamber (Norwe N0197-106),N0197-106,n0197a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.852,12.5 13.7,yes
+Bobbin EE 20 vertical longer-creepage 8-pin 3.81mm (Norwe 10043-106),10043-106,10043a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.867,12.5 13.7,no
+Bobbin EE 20 vertical longer-creepage 8-pin 3.81mm 2-chamber (Norwe N0199-106),N0199-106,10043a01.pdf,z809,written,,0.88,0.6,3.5,12.85,printed,12.867,12.5 13.7,no
+Bobbin EE 25 vertical longer-creepage 10-pin 5.08mm (Norwe N0202-106),N0202-106,n0202a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EE 25 vertical longer-creepage 10-pin 5.08mm 2-chamber (Norwe N0203-106),N0203-106,n0203a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin M 20 horizontal 8-pin 5.0mm (Norwe 00220-024),00220-024,00220a01.pdf,,refused,"two pin options the sheet does not tell apart: z807, z808",,,,,,,,
+Bobbin M 20 horizontal 8-pin 5.0mm 2-chamber (Norwe 00221-024),00221-024,00220a01.pdf,,refused,"two pin options the sheet does not tell apart: z807, z808",,,,,,,,
+Bobbin M 20 horizontal 8-pin 5.08mm (Norwe 00222-024),00222-024,00222a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.251,5.5 7.2,yes
+Bobbin M 20 horizontal 8-pin 5.08mm 2-chamber (Norwe 00223-024),00223-024,00222a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.251,5.5 7.2,yes
+Bobbin M 20 vertical 6-pin 5.0mm (Norwe 00160-024),00160-024,00160a01.pdf,z808,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin M 20 vertical 6-pin 5.0mm 2-chamber (Norwe 00161-024),00161-024,00160a01.pdf,z808,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin M 20 vertical 6-pin 5.0mm-9 (Norwe N0114-106),N0114-106,n0114a01.pdf,z808,written,,0.88,0.6,3.5,11.25,printed,11.253,11.3 12.5,yes
+Bobbin M 20 vertical 6-pin 5.0mm-9 2-chamber (Norwe N0115-106),N0115-106,n0114a01.pdf,z808,written,,0.88,0.6,3.5,11.25,printed,11.253,11.3 12.5,yes
+Bobbin M 30a vertical 6-pin 7.5mm (Norwe 00630-106),00630-106,00630a01.pdf,z809,written,,0.88,0.6,3.5,16.0,printed,16.004,17.5 19.2,yes
+Bobbin M 30a vertical 6-pin 7.5mm 2-chamber (Norwe 00631-106),00631-106,00630a01.pdf,z809,written,,0.88,0.6,3.5,16.0,printed,16.004,17.5 19.2,yes
+Bobbin M 30a vertical 12-pin 5.08mm (Norwe 00635-106),00635-106,00635a01.pdf,z810,refused,the column's centre line is not proven,,,,,,,,
+Bobbin M 30a vertical 12-pin 5.08mm 2-chamber (Norwe N0116-106),N0116-106,00635a01.pdf,z810,refused,the column's centre line is not proven,,,,,,,,
+Bobbin M 42 vertical 12-pin 5.0mm (Norwe 01420-024),01420-024,01420a01.pdf,z809,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin M 42 vertical 12-pin 5.0mm 2-chamber (Norwe 01421-024),01421-024,01420a01.pdf,z809,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin M 42 vertical 12-pin 5.0mm-a (Norwe 01400-024),01400-024,01400a01.pdf,h813,refused,the column's centre line is not proven,,,,,,,,
+Bobbin M 55 vertical 14-pin 5.0mm (Norwe 01660-024),01660-024,01660a01.pdf,z811,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin M 55 vertical 24-pin 5.0mm-9 (Norwe 92055-106),92055-106,92055a01.pdf,z812,written,,0.88,0.6,3.5,35.6,printed,35.602,33.2 36.2,yes
+Bobbin RM 6-LP 8-pin DIP (Norwe 60120-087),60120-087,60120a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z806",,,,,,,,
+Bobbin RM 6 8-pin DIP (Norwe 90070-087),90070-087,90070a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z806",,,,,,,,
+Bobbin RM 6-LP 8-pin DIP mF (Norwe N0140-087),N0140-087,n0140a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 6 8-pin DIP mF (Norwe 90123-024),90123-024,90123a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 8-LP 8-pin DIP (Norwe 60122-087),60122-087,60122a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 8 8-pin DIP (Norwe 90071-087),90071-087,90071a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 8 8-pin DIP mF (Norwe 90285-087),90285-087,90071a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 10-LP 8-pin DIP mF (Norwe 60123-087),60123-087,60123a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 10 8-pin DIP mF (Norwe 90072-087),90072-087,90072a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 12-LP 8-pin DIP mF (Norwe N0141-087),N0141-087,n0141a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 12 8-pin DIP mF (Norwe 90073-087),90073-087,90073a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 14-LP 8-pin DIP mF (Norwe 60125-087),60125-087,60125a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 14 8-pin DIP mF (Norwe 90074-087),90074-087,90074a01.pdf,,refused,"two pin options the sheet does not tell apart: h811, z807",,,,,,,,
+Bobbin RM 6 8-pin solder-tags (Norwe 90075-087),90075-087,90075a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 6 8-pin solder-tags mF (Norwe 90122-024),90122-024,90122a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 7-LP 12-pin solder-tags (Norwe N0142-181),N0142-181,n0142a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 7 12-pin solder-tags (Norwe 90102-181),90102-181,90102a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 8 12-pin solder-tags (Norwe 90076-087),90076-087,90076a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 8 12-pin solder-tags mF (Norwe 90284-087),90284-087,90076a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 10 12-pin solder-tags mF (Norwe 90077-087),90077-087,90077a01.pdf,,refused,the sheet has no readable type table,,,,,,,,
+Bobbin RM 12 12-pin solder-tags mF (Norwe 90078-087),90078-087,90078a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 14 12-pin solder-tags mF (Norwe 90079-087),90079-087,90079a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 5 45-degree 4-pin solder-tags (Norwe 60150-047),60150-047,60150a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 5 45-degree 4-pin solder-tags 2-chamber (Norwe 60151-047),60151-047,60150a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 6 45-degree 4-pin solder-tags (Norwe 60170-047),60170-047,60170a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 6 45-degree 4-pin solder-tags 2-chamber (Norwe 60171-047),60171-047,60170a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 6 45-degree 6-pin solder-tags (Norwe 60190-047),60190-047,60190a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 6 45-degree 6-pin solder-tags 2-chamber (Norwe 60191-047),60191-047,60190a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin RM 4 45-degree power 6-pin (Norwe 60100-132),60100-132,60100a01.pdf,,refused,the sheet names no solder pin,,,,,,,,
+Bobbin RM 4 45-degree power 6-pin 2-chamber (Norwe 60200-132),60200-132,60100a01.pdf,,refused,the sheet names no solder pin,,,,,,,,
+Bobbin RM 5 45-degree power 6-pin (Norwe 60102-132),60102-132,60102a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 5 45-degree power 6-pin 2-chamber (Norwe 60202-132),60202-132,60102a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 6 45-degree power 6-pin (Norwe 60104-132),60104-132,60104a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 6 45-degree power 6-pin 2-chamber (Norwe 60204-132),60204-132,60104a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 8 45-degree power 6-pin (Norwe 60106-132),60106-132,60106a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 8 45-degree power 6-pin 2-chamber (Norwe 60206-132),60206-132,60106a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 10 45-degree power 6-pin (Norwe 60108-132),60108-132,60108a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 10 45-degree power 6-pin 2-chamber (Norwe 60208-132),60208-132,60108a01.pdf,z607,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 12 45-degree power 8-pin (Norwe 60110-132),60110-132,60110a01.pdf,z807,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 12 45-degree power 8-pin 2-chamber (Norwe 60210-132),60210-132,60110a01.pdf,z807,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 14 45-degree power 8-pin (Norwe 60112-132),60112-132,60112a01.pdf,z807,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 14 45-degree power 8-pin 2-chamber (Norwe 60212-132),60212-132,60112a01.pdf,z807,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin RM 6 special 12-pin (Norwe 90031-024),90031-024,90031a01.pdf,z809,written,,0.88,0.6,3.5,9.9,printed,9.954,6.4 7.8,no
+Bobbin RM 6 special 20-pin (Norwe 90032-024),90032-024,90032a01.pdf,z809,written,,0.88,0.6,3.5,9.9,printed,9.953,6.4 7.8,no
+Bobbin RM 8 special 8-pin 20-winding (Norwe 90033-024),90033-024,90033a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin RM 8 special 8-pin 32-winding (Norwe 90034-024),90034-024,90034a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 16-11 8-pin (Norwe 90820-186),90820-186,90820a01.pdf,z609,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin PQ 20-16 6-pin (Norwe 90359-186),90359-186,90359a01.pdf,z609,written,,0.66,0.45,4.5,10.4,printed,10.402,8.0 9.8,yes
+Bobbin PQ 20-16 6-pin 2-chamber (Norwe N0501-186),N0501-186,n0501a01.pdf,z609,written,,0.66,0.45,4.5,10.4,printed,10.402,8.0 9.8,yes
+Bobbin PQ 20-16 6-pin 3.81/2.54mm (Norwe 90360-186),90360-186,90360a01.pdf,z609,written,,0.66,0.45,4.5,10.4,printed,10.402,8.0 9.8,yes
+Bobbin PQ 20-16 6-pin 3.81/2.54mm 2-chamber (Norwe N0502-186),N0502-186,n0502a01.pdf,z609,written,,0.66,0.45,4.5,10.4,printed,10.402,8.0 9.8,yes
+Bobbin PQ 20-20 6-pin (Norwe 90361-186),90361-186,90361a01.pdf,z609,written,,0.66,0.45,4.5,12.4,printed,12.402,12.0 13.8,yes
+Bobbin PQ 20-20 6-pin 2-chamber (Norwe N0503-186),N0503-186,n0503a01.pdf,z609,written,,0.66,0.45,4.5,12.4,printed,12.402,12.0 13.8,yes
+Bobbin PQ 20-20 6-pin 3.81/2.54mm (Norwe 90362-186),90362-186,90362a01.pdf,z609,written,,0.66,0.45,4.5,12.4,printed,12.401,12.0 13.8,yes
+Bobbin PQ 20-20 6-pin 3.81/2.54mm 2-chamber (Norwe N0504-186),N0504-186,n0504a01.pdf,z609,written,,0.66,0.45,4.5,12.4,printed,12.401,12.0 13.8,yes
+Bobbin PQ 26-20 8-pin (Norwe 90364-186),90364-186,90364a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 26-20 8-pin 2-chamber (Norwe N0505-186),N0505-186,n0505a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 26-25 8-pin (Norwe 90365-186),90365-186,90365a01.pdf,z809,written,,0.88,0.6,4.5,13.25,printed,13.272,13.9 15.5,no
+Bobbin PQ 26-25 8-pin 2-chamber (Norwe N0506-186),N0506-186,n0506a01.pdf,z809,written,,0.88,0.6,4.5,13.25,printed,13.272,13.9 15.5,no
+Bobbin PQ 32-20 12-pin (Norwe 90366-186),90366-186,90366a01.pdf,z809,written,,0.88,0.6,4.5,10.9,printed,10.905,8.8 10.8,yes
+Bobbin PQ 32-20 12-pin 2-chamber (Norwe 90832-186),90832-186,90832a01.pdf,z809,written,,0.88,0.6,4.5,10.9,printed,10.905,8.8 10.8,yes
+Bobbin PQ 32-30 12-pin (Norwe 90367-186),90367-186,90367a01.pdf,z809,written,,0.88,0.6,4.5,15.8,printed,15.816,18.6 20.6,yes
+Bobbin PQ 32-30 12-pin 2-chamber (Norwe 90833-186),90833-186,90833a01.pdf,z809,written,,0.88,0.6,4.5,15.8,printed,15.816,18.6 20.6,yes
+Bobbin PQ 35-25 8-pin (Norwe 90368-186),90368-186,90368a01.pdf,z809,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin PQ 35-25 8-pin 2-chamber (Norwe N0508-186),N0508-186,n0508a01.pdf,z809,refused,no toleranced pin length dimensioned along the pin,,,,,,,,
+Bobbin PQ 35-35 8-pin (Norwe 90369-186),90369-186,90369a01.pdf,z809,written,,0.88,0.6,4.5,17.65,printed,17.667,22.3 24.3,no
+Bobbin PQ 35-35 8-pin 2-chamber (Norwe N0509-186),N0509-186,n0509a01.pdf,z809,written,,0.88,0.6,4.5,17.65,printed,17.667,22.3 24.3,no
+Bobbin PQ 40-40 12-pin (Norwe 90370-186),90370-186,90370a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 40-40 12-pin 2-chamber (Norwe N0510-186),N0510-186,n0510a01.pdf,z809,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 50-50 8-pin (Norwe N0516-186),N0516-186,n0516a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin PQ 50-50 8-pin 2-chamber (Norwe N0513-186),N0513-186,n0513a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EC 35 horizontal 6-pin (Norwe 90214-024),90214-024,90214a01.pdf,z812,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EC 35 horizontal 6-pin variant (Norwe 90213-024),90213-024,90213a01.pdf,z112,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EC 35 horizontal 14-pin (Norwe 90218-024),90218-024,90218a01.pdf,,refused,"solder tags, no pins",,,,,,,,
+Bobbin EFD 15 8-pin 3.75mm (Norwe 94320-087),94320-087,94320a01.pdf,z606,written,,0.66,0.45,3.5,4.3,printed,4.301,2.6 3.8,yes
+Bobbin EFD 15 8-pin 3.75mm 4-chamber (Norwe N0180-087),N0180-087,94320a01.pdf,z606,written,,0.66,0.45,3.5,4.3,printed,4.301,2.6 3.8,yes
+Bobbin EFD 20 6-pin 2.5mm (Norwe 94322-087),94322-087,94322a01.pdf,z606,written,,0.66,0.45,3.5,5.35,printed,5.365,3.9 5.1,no
+Bobbin EFD 20 6-pin 2.5mm 4-chamber (Norwe N0181-087),N0181-087,94322a01.pdf,z606,written,,0.66,0.45,3.5,5.35,printed,5.365,3.9 5.1,no
+Bobbin EFD 20 6-pin 2.5mm 10-wire (Norwe 94323-087),94323-087,94323a01.pdf,z606,written,,0.66,0.45,3.5,5.35,printed,5.35,3.9 5.1,no
+Bobbin EFD 20 6-pin 2.5mm 10-wire 4-chamber (Norwe N0182-087),N0182-087,94323a01.pdf,z606,written,,0.66,0.45,3.5,5.35,printed,5.35,3.9 5.1,no
+Bobbin EFD 25 6-pin 2.5mm (Norwe 94324-087),94324-087,94324a01.pdf,z606,written,,0.66,0.45,3.5,6.45,printed,6.451,5.5 6.7,no
+Bobbin EFD 25 6-pin 2.5mm 4-chamber (Norwe 94328-087),94328-087,94324a01.pdf,z606,written,,0.66,0.45,3.5,6.45,printed,6.451,5.5 6.7,no
+Bobbin EFD 30 6-pin 2.5mm (Norwe 94326-087),94326-087,94326a01.pdf,z606,written,,0.66,0.45,3.5,6.45,printed,6.451,5.3 6.4,no
+Bobbin EFD 30 6-pin 2.5mm 4-chamber (Norwe 94329-087),94329-087,94326a01.pdf,z606,written,,0.66,0.45,3.5,6.45,printed,6.451,5.3 6.4,no
+Bobbin EFD 15 8-pin 3.75mm (Norwe N0183-181),N0183-181,n0183a01.pdf,z808,written,,0.88,0.6,3.5,6.1,printed,6.101,2.6 3.8,yes
+Bobbin EFD 15 8-pin 3.75mm 4-chamber (Norwe N0184-181),N0184-181,n0183a01.pdf,z808,written,,0.88,0.6,3.5,6.1,printed,6.101,2.6 3.8,yes
+Bobbin EFD 20 8-pin 2.5mm (Norwe N0185-181),N0185-181,n0185a01.pdf,z808,written,,0.88,0.6,3.5,7.15,printed,7.153,3.9 5.1,no
+Bobbin EFD 20 8-pin 2.5mm 4-chamber (Norwe 94803-181),94803-181,94803a01.pdf,z808,written,,0.88,0.6,3.5,7.15,printed,7.153,3.9 5.1,no
+Bobbin EFD 20 8-pin 2.5mm 10-wire (Norwe 94321-181),94321-181,94321a01.pdf,z808,written,,0.88,0.6,3.5,7.15,printed,7.151,3.9 5.1,no
+Bobbin EFD 20 8-pin 2.5mm 10-wire 4-chamber (Norwe N0187-181),N0187-181,94321a01.pdf,z808,written,,0.88,0.6,3.5,7.15,printed,7.151,3.9 5.1,no
+Bobbin EFD 25 8-pin 2.5mm (Norwe 94325-181),94325-181,94325a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.253,5.5 6.7,no
+Bobbin EFD 25 8-pin 2.5mm 4-chamber (Norwe N0188-181),N0188-181,94325a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.253,5.5 6.7,no
+Bobbin EFD 30 8-pin 2.5mm (Norwe 94327-181),94327-181,94327a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.25,5.3 6.4,no
+Bobbin EFD 30 8-pin 2.5mm 4-chamber (Norwe N0189-181),N0189-181,94327a01.pdf,z808,written,,0.88,0.6,3.5,8.25,printed,8.25,5.3 6.4,no
+Bobbin EP 7 6-pin 2.54mm (Norwe 90082-087),90082-087,90082a01.pdf,z607,refused,"the record says vertical, the drawing shows the column lying",,,,,,,,
+Bobbin EP 7 6-pin 2.54mm 2-chamber (Norwe 90083-087),90083-087,90082a01.pdf,z607,refused,"the record says vertical, the drawing shows the column lying",,,,,,,,
+Bobbin EP 10 8-pin 2.54mm (Norwe 90084-087),90084-087,90084a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EP 10 8-pin 2.54mm 2-chamber (Norwe 90085-087),90085-087,90084a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EP 13 10-pin 2.54mm (Norwe 90062-087),90062-087,90062a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EP 13 10-pin 2.54mm 2-chamber (Norwe 90063-087),90063-087,90062a01.pdf,z607,refused,the column's centre line is not proven,,,,,,,,
+Bobbin EP 17 8-pin 5.08mm (Norwe 90064-087),90064-087,90067a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 17 8-pin 5.08mm 2-chamber (Norwe N0200-087),N0200-087,90067a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 17 8-pin 5.08mm (Norwe 90067-087),90067-087,90067a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 17 8-pin 5.08mm 2-chamber (Norwe 90068-087),90068-087,90067a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 20 10-pin 5.08mm (Norwe 90069-087),90069-087,90086a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 20 10-pin 5.08mm 2-chamber (Norwe N0201-087),N0201-087,90086a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 20 10-pin 5.08mm (Norwe 90086-087),90086-087,90086a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,
+Bobbin EP 20 10-pin 5.08mm 2-chamber (Norwe 90087-087),90087-087,90086a01.pdf,,refused,"two pin options the sheet does not tell apart: z607, z807",,,,,,,,

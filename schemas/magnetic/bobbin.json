@@ -414,6 +414,11 @@
                     "description": "The distance between a row of pins and the center of the bobbin",
                     "type": "number"
                 },
+                "railDistance": {
+                    "description": "Distance from the center of the main column to the pin standoff, the face of the pin rail that the pins leave from, measured along the direction the pins leave: along the column axis for a vertical bobbin, across it for a horizontal one. Unit: m.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
                 "numberRows": {
                     "description": "The number of rows of a bobbin, typically 2",
                     "type": "integer",

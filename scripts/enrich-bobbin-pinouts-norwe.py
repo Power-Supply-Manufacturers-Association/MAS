@@ -438,7 +438,7 @@ def sheet(url: str, cache: Path, pdf_dir: Path | None, offline: bool):
 # ----------------------------------------------------------------------------------- main
 
 PIN_ORDER = ["numberPins", "numberRows", "numberPinsPerRow", "rowDistance", "pitch",
-             "centralPitch", "pinDescription"]
+             "centralPitch", "railDistance", "pinDescription"]
 
 
 def main() -> int:
