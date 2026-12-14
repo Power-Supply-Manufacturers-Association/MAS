@@ -1,0 +1,208 @@
+{
+  "09750a01": {
+    "refuse": {"*": "the record has 4 pins per row at 3.8 mm and rows 10.16 mm apart, the sheet draws 2 per row at 7.5 mm and rows 12.5 mm apart"}},
+  "09820a01": {
+    "blocks": [
+      {"at": "perCorner", "x": [2.55, 5.55], "r": [4.95, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-1.5, 1.5], "r": [4.95, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-5.55, 5.55], "r": [4.95, 8], "d": [2.45, 3.05]}]},
+  "09825a01": {
+    "blocks": [
+      {"at": "perCorner", "x": [2.55, 5.55], "r": [4.95, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-1.5, 1.5], "r": [4.95, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-5.55, 5.55], "r": [4.95, 8], "d": [2.45, 3.05]}]},
+  "09860a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-0.85, 0.85], "r": [4.95, 8.65], "d": [3.2, 5.5]},
+      {"at": "perRow", "x": [-6.55, 6.55], "r": [5.45, 8.65], "d": [2.4, 3.2]}]},
+  "09950a01": {
+    "refuse": {"09951-024": "the record has 4 pins per row, the sheet draws 3"}},
+  "90297a01": {
+    "origin": {"R0": 127.83, "X2": 210.7},
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [14.1, 16.5], "d": [6.8, 11.5], "approx": "box without thin bent necks between the towers and the flange are left out", "view": {"r0": ["A", "the plan draws a fillet or the web beside that face"]}},
+      {"at": "perRow", "x": [-14, 14], "r": [14.3, 16.5], "d": [6.8, 9], "view": {"r0": ["C", "the plan shows the web, view A the end wall"]}},
+      {"at": "perRow", "x": [-15, 15], "r": [12.1, 18.5], "d": [5.9, 6.8], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [13, 15], "r": [12.1, 14.1], "d": [6.8, 14.5], "approx": "the end wall is chamfered and its outer face slopes; the box is its foot"}]},
+  "90298a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [16.7, 20], "d": [6.9, 13.4], "approx": "box without thin bent necks between the towers and the flange are left out", "view": {"r0": ["A", "the plan draws a fillet or the web beside that face"]}},
+      {"at": "perRow", "x": [-19, 19], "r": [16.7, 20], "d": [6.9, 10.4]},
+      {"at": "perRow", "x": [-20, 20], "r": [14.3, 22.7], "d": [5.9, 6.9], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [17.8, 20], "r": [14.3, 16.6], "d": [6.9, 16.4], "approx": "the end wall is chamfered and its outer face slopes; the box is its foot"}]},
+  "90571a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [9.3, 13.6], "d": [5.5, 10.5]},
+      {"at": "perRow", "x": [-13.5, 13.5], "r": [12.6, 13.6], "d": [5.5, 7.5], "corner": {"r0": "the web between the towers slopes down towards the column from there"}, "approx": "the web slopes down towards the column on its inner side; the box is its full-height part"},
+      {"at": "perRow", "x": [-14.2, 14.2], "r": [9.3, 16.7], "d": [4.5, 5.5], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [13.2, 14.2], "r": [9.3, 10.8], "d": [5.5, 14], "approx": "the end wall is chamfered in the plan; the box is its outline"}]},
+  "90574a01": {
+    "note": "view B draws the end walls up to 15.2, view A up to 15.7; 15.7 is taken, the pins' printed length starts there",
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [11.1, 14.9], "d": [7.2, 12.2]},
+      {"at": "perRow", "x": [-15.75, 15.75], "r": [13.9, 14.9], "d": [7.2, 9.2], "view": {"r0": ["C", "the towers hide that face in view A"]}, "approx": "the web slopes down towards the column on its inner side; the box is its full-height part"},
+      {"at": "perRow", "x": [-19.2, 19.2], "r": [11.1, 20], "d": [5.7, 7.2], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [17.7, 19.2], "r": [11.1, 13.55], "d": [7.2, 15.7], "approx": "the end wall is chamfered in the plan; the box is its outline"}]},
+  "90575a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [13.6, 17.4], "d": [8, 13.0]},
+      {"at": "perRow", "x": [-18.3, 18.3], "r": [16.4, 17.4], "d": [8, 10], "approx": "the web slopes down towards the column on its inner side; the box is its full-height part"},
+      {"at": "perRow", "x": [-21.75, 21.75], "r": [13.6, 22.5], "d": [6.5, 8], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [20.25, 21.75], "r": [13.6, 16.5], "d": [8, 16.5], "approx": "the end wall is chamfered in the plan; the box is its outline"}]},
+  "90585a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [11.6, 14], "d": [6.8, 11.5], "approx": "box without thin bent necks between the towers and the flange are left out", "view": {"r0": ["A", "the plan draws a fillet or the web beside that face"]}},
+      {"at": "perRow", "x": [-14, 14], "r": [11.8, 14], "d": [6.8, 9], "view": {"r0": ["C", "the plan shows the web, view A the end wall"]}},
+      {"at": "perRow", "x": [-15, 15], "r": [9.6, 16], "d": [5.9, 6.8], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [13, 15], "r": [9.6, 11.6], "d": [6.8, 14.5], "approx": "the end wall is chamfered and its outer face slopes; the box is its foot"}],
+    "refuse": {"*": "the record's former length l2 is 18.5 mm, the sheet draws the former 19.2 mm long (the rail starts at 9.6): the rail would float 0.35 mm off the flange"}},
+  "90596a01": {
+    "same": "90571a01"},
+  "90628a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [6.8, 13.2], "d": [17.2, 23.2]},
+      {"at": "perRow", "x": [-19.4, 19.4], "r": [6, 6.8], "d": [10.5, 23.2]},
+      {"at": "perEnd", "x": [18.4, 19.4], "r": [-6.8, 6.8], "d": [10.5, 23.2]},
+      {"at": "perEnd", "x": [18.4, 19.4], "r": [-5.8, 5.8], "d": [23.2, 23.5], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [19.4, 23.2], "r": [-2.5, 2.5], "d": [17.2, 23.5]}]},
+  "90629a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [7.65, 14.5], "d": [19.6, 25.6]},
+      {"at": "perRow", "x": [-21.9, 21.9], "r": [6.85, 7.65], "d": [12.9, 25.6]},
+      {"at": "perEnd", "x": [20.9, 21.9], "r": [-7.65, 7.65], "d": [12.9, 25.6]},
+      {"at": "perEnd", "x": [20.9, 21.9], "r": [-6.65, 6.65], "d": [25.6, 25.85], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [21.9, 25.75], "r": [-2.5, 2.5], "d": [19.6, 25.85]}]},
+  "90630a01": {
+    "refuse": {"*": "the record has 37.3 mm between the rows, the sheet prints 27.94: its pins miss the towers drawn"}},
+  "90635a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [5.0, 9.25], "d": [12.1, 17.1]},
+      {"at": "perRow", "x": [-12, 12], "r": [4.0, 5.0], "d": [8.3, 17.1], "view": {"r1": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"]}},
+      {"at": "perEnd", "x": [11, 12], "r": [-5.0, 5.0], "d": [8.3, 17.1], "view": {"r0": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"], "r1": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"], "x0": ["C", "a pin edge runs beside that face in view B"]}},
+      {"at": "perEnd", "x": [11, 12], "r": [-4.7, 4.7], "d": [17.1, 20.1], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}, "view": {"r0": ["A", "the end view shows how wide the upper part of the end wall is"], "r1": ["A", "the end view shows how wide the upper part of the end wall is"]}},
+      {"at": "perEnd", "x": [12, 15.5], "r": [-2.3, 2.3], "d": [12.1, 20.1]}]},
+  "90636a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [5.5, 10.5], "d": [12.8, 17.8], "view": {"x0": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"], "x1": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"]}},
+      {"at": "perRow", "x": [-14.5, 14.5], "r": [4.7, 5.5], "d": [9.0, 17.8]},
+      {"at": "perEnd", "x": [13.5, 14.5], "r": [-5.5, 5.5], "d": [9.0, 20.8], "view": {"x0": ["C", "a pin edge runs beside that face in view B"]}},
+      {"at": "perEnd", "x": [14.5, 18], "r": [-2.25, 2.25], "d": [12.8, 20.8]}]},
+  "90641a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [6.1, 12], "d": [16.1, 22.1], "view": {"x0": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"], "x1": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"]}},
+      {"at": "perRow", "x": [-17.3, 17.3], "r": [5.3, 6.1], "d": [9.5, 22.1]},
+      {"at": "perEnd", "x": [16.3, 17.3], "r": [-6.1, 6.1], "d": [9.5, 22.1], "view": {"d1": ["A", "view B draws the towers' top and the standoff 0.3 apart"]}},
+      {"at": "perEnd", "x": [16.3, 17.3], "r": [-5.1, 5.1], "d": [22.1, 25.3], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [17.3, 21.1], "r": [-2.5, 2.5], "d": [16.1, 25.3], "view": {"r0": ["C", "boss 4.5 wide in view A, 5.0 in the plan; the plan is taken, as the larger sizes of the series draw 5.0 in both views"], "r1": ["C", "boss 4.5 wide in view A, 5.0 in the plan; the plan is taken, as the larger sizes of the series draw 5.0 in both views"]}}]},
+  "90642a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [6.8, 13.2], "d": [17.2, 23.2]},
+      {"at": "perRow", "x": [-19.4, 19.4], "r": [6, 6.8], "d": [10.5, 23.2]},
+      {"at": "perEnd", "x": [18.4, 19.4], "r": [-6.8, 6.8], "d": [10.5, 23.2]},
+      {"at": "perEnd", "x": [18.4, 19.4], "r": [-5.8, 5.8], "d": [23.2, 26.2], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [19.4, 23.2], "r": [-2.5, 2.5], "d": [17.2, 26.2]}]},
+  "90644a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [7.65, 14.5], "d": [19.6, 25.6]},
+      {"at": "perRow", "x": [-21.9, 21.9], "r": [6.85, 7.65], "d": [12.9, 25.6]},
+      {"at": "perEnd", "x": [20.9, 21.9], "r": [-7.65, 7.65], "d": [12.9, 25.6]},
+      {"at": "perEnd", "x": [20.9, 21.9], "r": [-6.65, 6.65], "d": [25.6, 28.6], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [21.9, 25.75], "r": [-2.5, 2.5], "d": [19.6, 28.6]}]},
+  "90646a01": {
+    "refuse": {"*": "the record has 37.3 mm between the rows, the sheet prints 27.94: its pins miss the towers drawn"}},
+  "90648a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [9.65, 17], "d": [23.1, 29.1]},
+      {"at": "perRow", "x": [-26.9, 26.9], "r": [8.85, 9.65], "d": [16.4, 29.1]},
+      {"at": "perEnd", "x": [25.9, 26.9], "r": [-9.65, 9.65], "d": [16.4, 29.1]},
+      {"at": "perEnd", "x": [25.9, 26.9], "r": [-8.6, 8.6], "d": [29.1, 32.3], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [26.9, 30.7], "r": [-2.5, 2.5], "d": [23.1, 32.3]}]},
+  "90650a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [11, 18.3], "d": [25.2, 31.2]},
+      {"at": "perRow", "x": [-30, 30], "r": [10.1, 11], "d": [18.5, 31.2]},
+      {"at": "perEnd", "x": [29, 30], "r": [-11, 11], "d": [18.5, 31.2]},
+      {"at": "perEnd", "x": [29, 30], "r": [-8.7, 8.7], "d": [31.2, 34.3], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [30, 33.8], "r": [-2.5, 2.5], "d": [27.2, 34.3], "view": {"d0": ["B", "view A starts the end boss at 25.2, view B at 27.2 and no size is printed; the part both views show is used"]}}]},
+  "90652a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [12.4, 19.4], "d": [27.3, 33.4]},
+      {"at": "perRow", "x": [-32.6, 32.6], "r": [11.5, 12.4], "d": [20.7, 33.4]},
+      {"at": "perEnd", "x": [31.6, 32.6], "r": [-12.4, 12.4], "d": [20.7, 33.4]},
+      {"at": "perEnd", "x": [31.6, 32.6], "r": [-11.1, 11.1], "d": [33.4, 36.4], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}, "view": {"r0": ["A", "the end view shows how wide the upper part of the end wall is"], "r1": ["A", "the end view shows how wide the upper part of the end wall is"]}},
+      {"at": "perEnd", "x": [32.6, 36.4], "r": [-2.5, 2.5], "d": [27.3, 36.4]}]},
+  "90770a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.7, 1.7], "r": [8.6, 14.1], "d": [8.5, 10.3], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perPin", "x": [-1.7, 1.7], "r": [8.6, 13.1], "d": [5, 8.5], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perRow", "x": [-12, 12], "r": [8.6, 16.2], "d": [4, 5]},
+      {"at": "perCorner", "x": [8.6, 11.6], "r": [14.1, 16.2], "d": [8.5, 10.3], "joint": {"d0": ["0.d0", "the cross arm is the upper step of the end tower"], "d1": ["0.d1", "the cross arm is the upper step of the end tower"]}},
+      {"at": "perCorner", "x": [8.6, 11.6], "r": [14.9, 16.2], "d": [10.3, 13.3], "joint": {"d0": ["0.d1", "the hook stands on the cross arm"]}, "approx": "the inner face of the hook slopes"}]},
+  "90771a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.65, 1.65], "r": [9.3, 15.1], "d": [9, 10.8], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perPin", "x": [-1.65, 1.65], "r": [9.3, 14.1], "d": [5.5, 9], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perRow", "x": [-14.5, 14.5], "r": [9.3, 16.7], "d": [4.5, 5.5]},
+      {"at": "perCorner", "x": [11.1, 14.3], "r": [15.1, 16.7], "d": [9, 10.8], "joint": {"d0": ["0.d0", "the cross arm is the upper step of the end tower"], "d1": ["0.d1", "the cross arm is the upper step of the end tower"]}},
+      {"at": "perCorner", "x": [11.1, 14.3], "r": [15.5, 16.7], "d": [10.8, 13.9], "joint": {"d0": ["0.d1", "the hook stands on the cross arm"]}, "approx": "the inner face of the hook slopes"}]},
+  "90782a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.7, 1.7], "r": [13.6, 18.4], "d": [12.7, 15.7], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perPin", "x": [-1.7, 1.7], "r": [13.6, 17.9], "d": [8, 12.7], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
+      {"at": "perRow", "x": [-21.75, 21.75], "r": [13.6, 22.5], "d": [6.5, 8]},
+      {"at": "perCorner", "x": [16.4, 19.3], "r": [18.4, 22.5], "d": [12.7, 15.7], "joint": {"d0": ["0.d0", "the cross arm is the upper step of the end tower"], "d1": ["0.d1", "the cross arm is the upper step of the end tower"]}},
+      {"at": "perCorner", "x": [16.4, 19.3], "r": [20.2, 22], "d": [15.7, 19.7], "joint": {"d0": ["0.d1", "the hook stands on the cross arm"]}, "approx": "the inner face of the hook slopes"}]},
+  "n0001a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [8.6, 12.4], "d": [5, 10]},
+      {"at": "perRow", "x": [-10.8, 10.8], "r": [11.4, 12.4], "d": [5, 7], "approx": "the web slopes down towards the column on its inner side; the box is its full-height part"},
+      {"at": "perRow", "x": [-11.65, 11.65], "r": [8.6, 16.3], "d": [4, 5], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [10.7, 11.65], "r": [8.6, 10.1], "d": [5, 13.5], "approx": "the end wall is chamfered in the plan; the box is its outline"}]},
+  "n0010a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [19.7, 25.06], "d": [11.4, 16.4]},
+      {"at": "perRow", "x": [-28.44, 28.44], "r": [24.1, 25.06], "d": [11.4, 13.4], "approx": "the web slopes down towards the column on its inner side; the box is its full-height part"},
+      {"at": "perRow", "x": [-30.47, 30.47], "r": [19.7, 30], "d": [9.9, 11.4], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [29.44, 30.47], "r": [19.7, 24.2], "d": [11.4, 19.9], "approx": "the end wall is chamfered in the plan; the box is its outline"}]},
+  "n0014a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [5.0, 9.25], "d": [12.1, 17.1]},
+      {"at": "perRow", "x": [-12, 12], "r": [4.0, 5.0], "d": [8.3, 17.1], "view": {"r1": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"]}},
+      {"at": "perEnd", "x": [11, 12], "r": [-5.0, 5.0], "d": [8.3, 17.1], "view": {"r0": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"], "r1": ["C", "view A shows the end wall and the tube there, the plan the side wall between the towers"], "x0": ["C", "a pin edge runs beside that face in view B"]}},
+      {"at": "perEnd", "x": [11, 12], "r": [-4.7, 4.7], "d": [17.1, 17.4], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}, "view": {"r0": ["A", "the end view shows how wide the upper part of the end wall is"], "r1": ["A", "the end view shows how wide the upper part of the end wall is"]}},
+      {"at": "perEnd", "x": [12, 15.5], "r": [-2.3, 2.3], "d": [12.1, 17.4]}]},
+  "n0015a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [5.5, 10.5], "d": [12.8, 17.8], "view": {"x0": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"], "x1": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"]}},
+      {"at": "perRow", "x": [-14.5, 14.5], "r": [4.7, 5.5], "d": [9.0, 17.8]},
+      {"at": "perEnd", "x": [13.5, 14.5], "r": [-5.5, 5.5], "d": [9.0, 18.1], "view": {"x0": ["C", "a pin edge runs beside that face in view B"]}},
+      {"at": "perEnd", "x": [14.5, 18], "r": [-2.25, 2.25], "d": [12.8, 18.1]}]},
+  "n0016a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [6.1, 12], "d": [16.1, 22.1], "view": {"x0": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"], "x1": ["C", "towers 2.8 wide in view B, 3.2 in the plan; the plan is taken, as every other size of the ETD series draws 3.2 in both views"]}},
+      {"at": "perRow", "x": [-17.3, 17.3], "r": [5.3, 6.1], "d": [9.5, 22.1]},
+      {"at": "perEnd", "x": [16.3, 17.3], "r": [-6.1, 6.1], "d": [9.5, 22.1], "view": {"d1": ["A", "view B draws the towers' top and the standoff 0.3 apart"]}},
+      {"at": "perEnd", "x": [16.3, 17.3], "r": [-5.1, 5.1], "d": [22.1, 22.4], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [17.3, 21.1], "r": [-2.5, 2.5], "d": [16.1, 22.4], "view": {"r0": ["C", "boss 4.5 wide in view A, 5.0 in the plan; the plan is taken, as the larger sizes of the series draw 5.0 in both views"], "r1": ["C", "boss 4.5 wide in view A, 5.0 in the plan; the plan is taken, as the larger sizes of the series draw 5.0 in both views"]}}]},
+  "n0017a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [9.65, 17], "d": [23.1, 29.1]},
+      {"at": "perRow", "x": [-26.9, 26.9], "r": [8.85, 9.65], "d": [16.4, 29.1]},
+      {"at": "perEnd", "x": [25.9, 26.9], "r": [-9.65, 9.65], "d": [16.4, 29.1]},
+      {"at": "perEnd", "x": [25.9, 26.9], "r": [-8.6, 8.6], "d": [29.1, 29.3], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [26.9, 30.7], "r": [-2.5, 2.5], "d": [23.1, 29.3]}]},
+  "n0018a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [11, 18.3], "d": [25.2, 31.2]},
+      {"at": "perRow", "x": [-30, 30], "r": [10.1, 11], "d": [18.5, 31.2]},
+      {"at": "perEnd", "x": [29, 30], "r": [-11, 11], "d": [18.5, 31.2]},
+      {"at": "perEnd", "x": [29, 30], "r": [-8.7, 8.7], "d": [31.2, 31.5], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [30, 33.8], "r": [-2.5, 2.5], "d": [27.2, 31.5], "view": {"d0": ["B", "view A starts the end boss at 25.2, view B at 27.2 and no size is printed; the part both views show is used"]}}]},
+  "n0033a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [16.8, 20], "d": [8, 14.5], "approx": "box without thin bent necks between the towers and the flange are left out", "view": {"r0": ["A", "the plan draws a fillet or the web beside that face"]}},
+      {"at": "perRow", "x": [-19, 19], "r": [16.8, 20], "d": [8, 11.5]},
+      {"at": "perRow", "x": [-20, 20], "r": [14.9, 22.8], "d": [7, 8], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perCorner", "x": [17.8, 20], "r": [14.9, 16.6], "d": [8, 17.5], "approx": "the end wall is chamfered and its outer face slopes; the box is its foot"}],
+    "note": "the plan draws the shelf narrower; its printed width over both rows, 45.6, and view A agree on 22.8"}
+}
