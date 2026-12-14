@@ -419,6 +419,55 @@
                     "type": "number",
                     "exclusiveMinimum": 0
                 },
+                "railBlocks": {
+                    "description": "Plastic blocks of the pin rail, as drawn by the manufacturer: the towers, shelves, walls and standoffs that hold the pins outside the winding former's tube and flanges. One definition per type of block, repeated as its placement says. Every block is a rectangular box with its edges along the axes; rounded and slanted parts are stated as the boxes that approximate them. Blocks may touch or overlap. Axes, referred to the center of the main column: x along the pin rows, y along the column axis, z across both; the pins leave towards negative y on a vertical bobbin (its rows are at positive and negative z) and towards negative z on a horizontal one (its rows are at positive and negative y).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "title": "pinRailBlock",
+                        "description": "One type of block of a pin rail",
+                        "type": "object",
+                        "properties": {
+                            "placement": {
+                                "title": "pinRailBlockPlacement",
+                                "description": "Where the block is repeated. perPin: once at every pin. perRow: once at every pin row. perEnd: once at each end of the rows, at positive and negative x. perCorner: once at each end of every row. single: once, where its coordinates say.",
+                                "type": "string",
+                                "enum": [
+                                    "perPin",
+                                    "perRow",
+                                    "perEnd",
+                                    "perCorner",
+                                    "single"
+                                ]
+                            },
+                            "dimensions": {
+                                "description": "Size of the block along x, y and z. Unit: m.",
+                                "type": "array",
+                                "items": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                },
+                                "minItems": 3,
+                                "maxItems": 3
+                            },
+                            "coordinates": {
+                                "description": "Coordinates x, y and z of the center of the block, referred to the center of the main column, for the repetition on the positive side of every axis its placement mirrors; the others are its mirror images. With perPin, x is measured from the pin instead. Unit: m.",
+                                "type": "array",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 3,
+                                "maxItems": 3
+                            }
+                        },
+                        "required": [
+                            "placement",
+                            "dimensions",
+                            "coordinates"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
                 "numberRows": {
                     "description": "The number of rows of a bobbin, typically 2",
                     "type": "integer",
