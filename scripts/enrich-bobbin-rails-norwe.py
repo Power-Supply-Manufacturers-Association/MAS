@@ -34,6 +34,8 @@ A recipe (key = sheet without .pdf):
                                                    block 1 (0-based), which is drawn
                 "corner": {"r0": "why"},           optional: no line along the face, but a drawn line that lies
                                                    on another face of the block ends there (a slope begins)
+                "notch": {"d1": "why"},            optional: the face shows only as the bottoms of rounded notches,
+                                                   short lines that need not run along the block
                 "approx": "what the box simplifies"}]
     "same": "90571a01"             another sheet with the identical line work, whose blocks are used
     "origin": {"R0": pt, ...}      optional, page position of an origin the labels do not give
@@ -469,7 +471,7 @@ def measure(sheet, o, blocks, rows):
                             continue
                         s, e = sorted((sign2 * (a - zero2) / k, sign2 * (c - zero2) / k))
                         cover = min(e, hi) - max(s, lo)
-                        if cover > min(0.25 * (hi - lo), 0.8) - 1e-9:
+                        if cover > (0 if face in b.get("notch", {}) else min(0.25 * (hi - lo), 0.8) - 1e-9):
                             hits.append((abs(at - want), (at - want) * (-1 if flipped else 1), level, want, flipped))
                 if hits:
                     off = min(hits)
@@ -482,6 +484,8 @@ def measure(sheet, o, blocks, rows):
                     found[view] = (value, statistics.median(good) if good else None)
                     if prints and not good:
                         notes.append(f"block {i} {face}: printed {prints[0]:.2f}, drawn {value:.2f}")
+            if face in b.get("notch", {}):
+                notes.append(f"block {i} {face}: bottom of rounded notches; {b['notch'][face]}")
             if face in b.get("corner", {}):
                 # a slanted part starts there: the end of an object line that lies on another face
                 for view, kind, zero, sign, along, zero2, sign2 in shows[axis]:

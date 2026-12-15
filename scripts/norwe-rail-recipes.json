@@ -1,6 +1,25 @@
 {
+  "09650a01": {
+    "blocks": [
+      {"at": "perRow", "x": [-5.7, 5.7], "r": [2.85, 5.05], "d": [1.55, 2.7], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perPin", "x": [-0.8, 0.8], "r": [2.85, 5.05], "d": [2.7, 4.2], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [3, 5.7], "r": [2.85, 5.05], "d": [2.7, 4.2], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [3.3, 4.3], "r": [5.05, 6.05], "d": [2.7, 5.05], "approx": "the ear is chamfered at its outer top; the box is its outline"},
+      {"at": "perPin", "x": [-0.4, 0.4], "r": [5.05, 6.05], "d": [2.8, 3.6]}]},
+  "09740a01": {
+    "origin": {"DA": [484.0, "midline of the tube outline (lines at 471.48 and 496.52 pt, 5.1 mm apart; no size is printed on it), level with view B's proven centre to 0.01 mm"]},
+    "blocks": [
+      {"at": "perRow", "x": [-6.35, 6.35], "r": [4.25, 5.55], "d": [1.95, 3.8]},
+      {"at": "perRow", "x": [-6.35, 6.35], "r": [5.55, 6.35], "d": [1.95, 2.7], "approx": "view A draws the outer face sloping from the rail top down to this ledge; the two boxes step it"},
+      {"at": "perPin", "x": [-1.25, 1.25], "r": [4.25, 5.55], "d": [3.8, 5.3], "joint": {"d0": ["0.d1", "the tower stands on the rail, whose top line is drawn only between the towers"]}},
+      {"at": "perPin", "x": [-1.25, 1.25], "r": [5.55, 6.35], "d": [4.3, 5.3]}]},
   "09750a01": {
-    "refuse": {"*": "the record has 4 pins per row at 3.8 mm and rows 10.16 mm apart, the sheet draws 2 per row at 7.5 mm and rows 12.5 mm apart"}},
+    "note": "the half-round nub at one corner of one row is the orientation marker and is left out",
+    "blocks": [
+      {"at": "perRow", "x": [-6.5, 6.5], "r": [4.25, 6.25], "d": [2, 6], "approx": "the triangular wire slots beside the pins on the inner side are filled"},
+      {"at": "perCorner", "x": [2.3, 6.5], "r": [6.25, 8.4], "d": [2, 6], "joint": {"r0": ["0.r1", "the outer part sits against the inner part; the plan draws that face only where the pocket opens"]}},
+      {"at": "perRow", "x": [-2.3, 2.3], "r": [6.25, 8.4], "d": [2, 3]},
+      {"at": "perCorner", "x": [5.4, 6.5], "r": [4.25, 8.4], "d": [6, 7.6], "joint": {"d0": ["1.d1", "the end wall stands on the rail, whose top line is drawn only between the end walls"]}}]},
   "09820a01": {
     "blocks": [
       {"at": "perCorner", "x": [2.55, 5.55], "r": [4.95, 8], "d": [2.45, 5.55]},
@@ -11,12 +30,36 @@
       {"at": "perCorner", "x": [2.55, 5.55], "r": [4.95, 8], "d": [2.45, 5.55]},
       {"at": "perRow", "x": [-1.5, 1.5], "r": [4.95, 8], "d": [2.45, 5.55]},
       {"at": "perRow", "x": [-5.55, 5.55], "r": [4.95, 8], "d": [2.45, 3.05]}]},
+  "09850a01": {
+    "blocks": [
+      {"at": "perCorner", "x": [3.45, 6.55], "r": [5.45, 8], "d": [2.4, 5.5]},
+      {"at": "perRow", "x": [-2.45, 2.45], "r": [4.95, 8], "d": [2.4, 5.5]},
+      {"at": "perRow", "x": [-6.55, 6.55], "r": [5.45, 8], "d": [2.4, 3.05]}]},
   "09860a01": {
     "blocks": [
       {"at": "perPin", "x": [-0.85, 0.85], "r": [4.95, 8.65], "d": [3.2, 5.5]},
       {"at": "perRow", "x": [-6.55, 6.55], "r": [5.45, 8.65], "d": [2.4, 3.2]}]},
+  "09867a01": {
+    "blocks": [
+      {"at": "perRow", "x": [-8.9, 8.9], "r": [5.2, 8.8], "d": [2.4, 4.1], "approx": "the underside is notched between the pins and the inner lower edge is chamfered; the box has the full outline"},
+      {"at": "perPin", "x": [-1.1, 1.1], "r": [5.2, 8.8], "d": [4.1, 6.5], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [4.6, 8.9], "r": [5.2, 8.8], "d": [4.1, 6.5], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [7.9, 8.9], "r": [5.2, 8.8], "d": [6.5, 8.1]}]},
+  "09870a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-0.85, 0.85], "r": [5.5, 8.65], "d": [3.2, 5.5], "joint": {"d0": ["1.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perRow", "x": [-8.45, 8.45], "r": [5.5, 8.65], "d": [2.4, 3.2]}]},
   "09950a01": {
-    "refuse": {"09951-024": "the record has 4 pins per row, the sheet draws 3"}},
+    "note": "view B draws the two slots between the pads at 2.38..3.28 mm from the centre, the plan at 2.05..2.95: the slots are filled rather than placed by one view",
+    "blocks": [
+      {"at": "perRow", "x": [-6.95, 6.95], "r": [6.2, 10], "d": [3, 6.95], "approx": "the three pads of a row are one box: the 0.9 mm slots between them (down to 3.6) are filled and the rounded corners squared"}]},
+  "09970a01": {
+    "refuse": {"*": "the sheet draws the flange 0.9 mm thick (faces at 5.9 and 6.8) with the rail flush with its inner face; the record states s2 minimum 0.6, so the rail would lie 0.4 mm inside the record's winding window"},
+    "blocks": [
+      {"at": "perRow", "x": [-10, 10], "r": [5.9, 10], "d": [3, 4.9], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [5.9, 10], "d": [4.9, 6.9], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [6, 10], "r": [5.9, 10], "d": [4.9, 6.9], "joint": {"d0": ["0.d1", "the tower stands on the base, whose top line is drawn only between the towers"]}},
+      {"at": "perCorner", "x": [8.8, 10], "r": [5.9, 10], "d": [6.9, 8.5], "joint": {"d0": ["2.d1", "the ear stands on the end tower, whose top line is drawn only beside the ear"]}}]},
   "90297a01": {
     "origin": {"R0": 127.83, "X2": 210.7},
     "blocks": [
@@ -73,7 +116,13 @@
       {"at": "perEnd", "x": [20.9, 21.9], "r": [-6.65, 6.65], "d": [25.6, 25.85], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
       {"at": "perEnd", "x": [21.9, 25.75], "r": [-2.5, 2.5], "d": [19.6, 25.85]}]},
   "90630a01": {
-    "refuse": {"*": "the record has 37.3 mm between the rows, the sheet prints 27.94: its pins miss the towers drawn"}},
+    "note": "the nub on one tower is the orientation marker and is left out; so are the comb of thin ribs and the sloped gussets on the flange below the towers, and the pins' bent-out metal feet",
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [8.9, 15.75], "d": [21.5, 27.5]},
+      {"at": "perRow", "x": [-24.4, 24.4], "r": [7.9, 8.9], "d": [16, 27.5]},
+      {"at": "perEnd", "x": [23.4, 24.4], "r": [-8.9, 8.9], "d": [14.8, 27.5]},
+      {"at": "perEnd", "x": [23.4, 24.4], "r": [-7.9, 7.9], "d": [27.5, 27.8], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [24.4, 28.25], "r": [-2.5, 2.5], "d": [21.5, 27.8], "approx": "the slot in the end boss is filled and its rounded foot squared"}]},
   "90635a01": {
     "blocks": [
       {"at": "perPin", "x": [-1.6, 1.6], "r": [5.0, 9.25], "d": [12.1, 17.1]},
@@ -109,7 +158,13 @@
       {"at": "perEnd", "x": [20.9, 21.9], "r": [-6.65, 6.65], "d": [25.6, 28.6], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
       {"at": "perEnd", "x": [21.9, 25.75], "r": [-2.5, 2.5], "d": [19.6, 28.6]}]},
   "90646a01": {
-    "refuse": {"*": "the record has 37.3 mm between the rows, the sheet prints 27.94: its pins miss the towers drawn"}},
+    "note": "the nub on one tower is the orientation marker and is left out; so are the comb of thin ribs and the sloped gussets on the flange below the towers",
+    "blocks": [
+      {"at": "perPin", "x": [-1.6, 1.6], "r": [8.9, 15.75], "d": [21.5, 27.5]},
+      {"at": "perRow", "x": [-24.4, 24.4], "r": [7.9, 8.9], "d": [16, 27.5]},
+      {"at": "perEnd", "x": [23.4, 24.4], "r": [-8.9, 8.9], "d": [14.8, 27.5]},
+      {"at": "perEnd", "x": [23.4, 24.4], "r": [-7.9, 7.9], "d": [27.5, 30.5], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}},
+      {"at": "perEnd", "x": [24.4, 28.25], "r": [-2.5, 2.5], "d": [21.5, 30.5], "approx": "the slot in the end boss is filled and its rounded foot squared"}]},
   "90648a01": {
     "blocks": [
       {"at": "perPin", "x": [-1.6, 1.6], "r": [9.65, 17], "d": [23.1, 29.1]},
@@ -131,6 +186,13 @@
       {"at": "perEnd", "x": [31.6, 32.6], "r": [-12.4, 12.4], "d": [20.7, 33.4]},
       {"at": "perEnd", "x": [31.6, 32.6], "r": [-11.1, 11.1], "d": [33.4, 36.4], "joint": {"d0": ["2.d1", "the upper part of the end wall stands on the lower"], "x0": ["2.x0", "the upper part of the end wall stands on the lower"], "x1": ["2.x1", "the upper part of the end wall stands on the lower"]}, "view": {"r0": ["A", "the end view shows how wide the upper part of the end wall is"], "r1": ["A", "the end view shows how wide the upper part of the end wall is"]}},
       {"at": "perEnd", "x": [32.6, 36.4], "r": [-2.5, 2.5], "d": [27.3, 36.4]}]},
+  "90708a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [13.5, 16.5], "d": [13.3, 20.5]},
+      {"at": "perPin", "x": [-0.5, 0.5], "r": [11.7, 13.5], "d": [14.5, 18.4]},
+      {"at": "perRow", "x": [-26, 26], "r": [10.7, 11.7], "d": [14.5, 22.5]},
+      {"at": "perCorner", "x": [24, 26], "r": [10.7, 11.7], "d": [22.5, 24.5], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-26, 26], "r": [10.7, 13.5], "d": [13.3, 14.5], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
   "90770a01": {
     "blocks": [
       {"at": "perPin", "x": [-1.7, 1.7], "r": [8.6, 14.1], "d": [8.5, 10.3], "view": {"x0": ["C", "the towers taper towards the pins; the box has their width in the plan"], "x1": ["C", "the towers taper towards the pins; the box has their width in the plan"]}, "approx": "the towers taper towards the pins; the box has their width in the plan"},
@@ -152,6 +214,8 @@
       {"at": "perRow", "x": [-21.75, 21.75], "r": [13.6, 22.5], "d": [6.5, 8]},
       {"at": "perCorner", "x": [16.4, 19.3], "r": [18.4, 22.5], "d": [12.7, 15.7], "joint": {"d0": ["0.d0", "the cross arm is the upper step of the end tower"], "d1": ["0.d1", "the cross arm is the upper step of the end tower"]}},
       {"at": "perCorner", "x": [16.4, 19.3], "r": [20.2, 22], "d": [15.7, 19.7], "joint": {"d0": ["0.d1", "the hook stands on the cross arm"]}, "approx": "the inner face of the hook slopes"}]},
+  "92062a01": {
+    "same": "n0099a01"},
   "n0001a01": {
     "blocks": [
       {"at": "perPin", "x": [-1.5, 1.5], "r": [8.6, 12.4], "d": [5, 10]},
@@ -204,5 +268,61 @@
       {"at": "perRow", "x": [-19, 19], "r": [16.8, 20], "d": [8, 11.5]},
       {"at": "perRow", "x": [-20, 20], "r": [14.9, 22.8], "d": [7, 8], "approx": "the underside slopes up towards the outer edge; the box has the full thickness"},
       {"at": "perCorner", "x": [17.8, 20], "r": [14.9, 16.6], "d": [8, 17.5], "approx": "the end wall is chamfered and its outer face slopes; the box is its foot"}],
-    "note": "the plan draws the shelf narrower; its printed width over both rows, 45.6, and view A agree on 22.8"}
+    "note": "the plan draws the shelf narrower; its printed width over both rows, 45.6, and view A agree on 22.8"},
+  "n0034a01": {
+    "refuse": {"*": "the rail underside is drawn 7.99 mm from the column axis in both upper views (no printed size), 0.01 mm inside the half-thickness of the core at its maximum size (ER 42/22/16, C 16.0 mm): the core check rejects it by less than the drawing resolves"},
+    "origin": {"DA": [434.085, "midline of the tube outline (lines at 419.49 and 448.68 pt, 17.78 mm apart; no size is printed on it), shared by the rail faces drawn on both sides (15.99 and 17.98 mm apart), level with view B's proven centre to 0.01 mm"]},
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [16.9, 20], "d": [9, 15.5]},
+      {"at": "perRow", "x": [-19, 19], "r": [16.9, 20], "d": [9, 12.5]},
+      {"at": "perRow", "x": [-20, 20], "r": [15, 22], "d": [8, 9]},
+      {"at": "perCorner", "x": [17.7, 20], "r": [15, 16.7], "d": [9, 18.5]}]},
+  "n0040a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.75, 1.75], "r": [9.5, 13], "d": [8.4, 12.5]},
+      {"at": "perPin", "x": [-0.6, 0.6], "r": [6.9, 9.5], "d": [9.2, 11.5]},
+      {"at": "perRow", "x": [-14.3, 14.3], "r": [6, 6.9], "d": [9.2, 15.5]},
+      {"at": "perCorner", "x": [10, 14.3], "r": [6, 6.9], "d": [15.5, 16.5], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-14.3, 14.3], "r": [6, 9.5], "d": [8.4, 9.2]}]},
+  "n0043a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [11, 14], "d": [13.8, 19.8]},
+      {"at": "perPin", "x": [-0.6, 0.6], "r": [8, 11], "d": [15, 18]},
+      {"at": "perRow", "x": [-15, 15], "r": [7, 8], "d": [15, 22.7]},
+      {"at": "perCorner", "x": [11, 15], "r": [7, 8], "d": [22.7, 23.8], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-15, 15], "r": [7, 11], "d": [13.8, 15], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
+  "n0044a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [11, 14], "d": [13.7, 20]},
+      {"at": "perPin", "x": [-0.5, 0.5], "r": [9, 11], "d": [15, 18]},
+      {"at": "perRow", "x": [-19, 19], "r": [8, 9], "d": [15, 22]},
+      {"at": "perCorner", "x": [16, 19], "r": [8, 9], "d": [22, 24], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-19, 19], "r": [8, 11], "d": [13.7, 15], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
+  "n0046a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [13.5, 16.5], "d": [9.8, 16]},
+      {"at": "perPin", "x": [-0.5, 0.5], "r": [10.1, 13.5], "d": [11, 14]},
+      {"at": "perRow", "x": [-26, 26], "r": [9.1, 10.1], "d": [11, 18]},
+      {"at": "perCorner", "x": [24, 26], "r": [9.1, 10.1], "d": [18, 20], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-26, 26], "r": [9.1, 13.5], "d": [9.8, 11], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
+  "n0047a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.75, 1.75], "r": [14.5, 18], "d": [16.8, 25.5]},
+      {"at": "perPin", "x": [-0.6, 0.6], "r": [9.8, 14.5], "d": [18, 22.8]},
+      {"at": "perRow", "x": [-26, 26], "r": [8.8, 9.8], "d": [18, 27.5]},
+      {"at": "perCorner", "x": [23.5, 26], "r": [8.8, 9.8], "d": [27.5, 29.5], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-26, 26], "r": [8.8, 14.5], "d": [16.8, 18], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
+  "n0048a01": {
+    "blocks": [
+      {"at": "perPin", "x": [-1.5, 1.5], "r": [16, 19], "d": [9, 16.8]},
+      {"at": "perPin", "x": [-0.5, 0.5], "r": [10.7, 16], "d": [10.1, 15]},
+      {"at": "perRow", "x": [-28, 28], "r": [9.2, 10.7], "d": [10.1, 18.8]},
+      {"at": "perCorner", "x": [25.5, 28], "r": [9.2, 10.7], "d": [18.8, 20.8], "joint": {"d0": ["2.d1", "the ear stands on the wall, whose top line is drawn only between the ears"]}},
+      {"at": "perRow", "x": [-28, 28], "r": [9.2, 16], "d": [9, 10.1], "approx": "the plan draws the ends of the base chamfered on its outer side; the box is its outline"}]},
+  "n0099a01": {
+    "blocks": [
+      {"at": "perCorner", "x": [2.6, 5.55], "r": [5.0, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-1.5, 1.5], "r": [5.0, 8], "d": [2.45, 5.55]},
+      {"at": "perRow", "x": [-5.55, 5.55], "r": [5.0, 8], "d": [2.45, 3.05], "notch": {"d1": "the shelf between the towers is the floor of the U-shaped gaps view B draws"}}],
+    "note": "the small tab at one corner of one row is the orientation marker and is left out"}
 }
