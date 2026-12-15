@@ -26,6 +26,13 @@ How a drawing is read (vector content only, no OCR)
    scale and the report says ``measured`` (Alf's decision, 2026-12-13). On the sheets that do print
    the chain, measured and printed agree within 0.06 mm (p95), 0.16 mm at worst.
 
+Pin COUNT is not read here, and must never be read off the type code. The digit after the dash in
+Norwe's type code ("EE 12.6/1k/7-8/7.5", "PQ 20-16/1k/-6/ii") follows the solder pin (z808/z809 ->
+"-8", z606..z609 -> "-6"); it is not a count. The catalogue import of 2026-04-11 took it for one and
+gave 43 records the wrong numberPins and name (ABT #3614, corrected from the pin-side grids). The
+count comes from the drawing's grid, as in enrich-bobbin-pinouts-norwe.py, which refuses a record
+whose count the drawing contradicts.
+
 Refused, one report row each: solder tags (no pins), two pin options the sheet does not tell apart
 ("without Potting Box" does tell them apart), a centre that is not proven, a pin code the catalogues
 do not list, a record whose orientation the drawing contradicts.

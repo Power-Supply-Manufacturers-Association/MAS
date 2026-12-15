@@ -19,7 +19,7 @@ MAJOR.
 
 ## [Unreleased]
 
-The next release is **2.9.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, the additive datasheet balun variant to 2.10.0, the additive datasheet pinout to 2.11.0, the inherited PEAS `manufacturerInfo.orderableCodes` (MAS-RFC 0025) to 2.12.0, the additive bobbin `pinout.railDistance` to 2.13.0, and the additive bobbin `pinout.railBlocks` to 2.14.0), a MAJOR one relative to 1.0.0: the *Breaking* block below removes the
+The next release is **3.0.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, the additive datasheet balun variant to 2.10.0, the additive datasheet pinout to 2.11.0, the inherited PEAS `manufacturerInfo.orderableCodes` (MAS-RFC 0025) to 2.12.0, the additive bobbin `pinout.railDistance` to 2.13.0, the additive bobbin `pinout.railBlocks` to 2.14.0, and the 43 renamed Norwe bobbin records in the *Breaking* block below to 3.0.0), a MAJOR one relative to 1.0.0 and to 2.x: the *Breaking* block below removes the
 top-level `masVersion` and `masConformance` fields, renames/replaces material records
 (`TMFD`, `Metglas`, `Finemet`) and turns the core coating thickness from a number into a
 `dimensionWithTolerance`, so a document that uses any of them becomes invalid or stops
@@ -441,6 +441,38 @@ requirement relaxed.
   log–log figures — expect ~5–10 % uncertainty.
 
 ### Breaking
+
+- **43 Norwe bobbin records renamed: their pin count now follows Norwe's drawings (ABT #3614).**
+  The pin count the catalogue import of 2026-04-11 put in each name and in `pinout.numberPins`
+  equals, on all 43 records, the digit after the dash in Norwe's type code ("EE 12.6/1k/7-8/7.5",
+  "PQ 20-16/1k/-6/ii"). On every one of their sheets that digit follows the solder pin
+  (z808/z809 -> "-8", z606..z609 -> "-6"); it is not a pin count. Only the
+  pin count in the name changes, e.g. "Bobbin PQ 20-16 6-pin (Norwe 90359-186)" ->
+  "Bobbin PQ 20-16 12-pin (Norwe 90359-186)"; the full old -> new map is
+  `scratch/norwe-pin-count-renames.json`. A document that names one of these bobbins by its old
+  name no longer resolves. Their footprints are corrected from the printed dimensions and the
+  pin-side grid of each sheet (every pin as MKF places it agrees with the grid within 0.1 mm):
+  - EE 12.6 7.5 mm (09750/09751-047): 4 pins, 2 per row at 7.5, rows 12.5 mm apart (was 8).
+  - EE 12.6 3.81 mm (09775-106, N0098-106): 8 pins at 3.81, rows 10.16 (was 6, no geometry).
+  - EE 20 5.0 mm (09950/09951-024): 6 pins at 5.0, rows 15 (was 8). EE 25 5.0 mm (10172/10173-024):
+    6 pins at 5.0, rows 20 (was 8).
+  - EE 12.6 longer-creepage (N0138/N0139-106): 8 pins at 3.81, rows 15.24. EE 16 (09873/09874-106):
+    8 pins at 3.81, rows 20.32 (were 6). EE 20 horizontal (09990/09991-106): 10 pins at 3.81,
+    rows 20.32; EE 20 vertical (10043-106, N0199-106): 10 pins at 3.81, rows 15.24 (were 8).
+  - EE 10 vertical (09640-024): 4 pins, 2 per row at 5.0, rows 5.0 (was 6).
+  - PQ 20-16/20-20 (90359, N0501, 90361, N0503-186): 12 pins, two groups of three at 3.81 per
+    row (`centralPitch` 5.08), rows 20.32 (was 6 as 4+2). PQ 20-16/20-20 3.81/2.54
+    (90360, N0502, 90362, N0504-186): 14 pins, 6 at 3.81 and 8 at 2.54 (`pitch` per row,
+    `centralPitch` 5.08), rows 20.32 (was 6).
+  - PQ 26-25 (90365, N0506-186): 12 pins at 3.81, `centralPitch` 7.62, rows 25.4. PQ 35-35
+    (90369, N0509-186): 12 pins at 5.08, `centralPitch` 10.16, rows 35.56 (were 8).
+  - EFD 20 (94322-087, N0181-087): 8 pins at 5.0, rows 17.5 (was 6). EFD 20 10-wire (94323-087,
+    N0182-087, 94321-181, N0187-181): 10 pins at 3.75, rows 17.5. EFD 25 (94324/94328-087,
+    94325-181, N0188-181): 10 pins at 5.0, rows 22.5. EFD 30 (94326/94329-087, 94327-181,
+    N0189-181): 12 pins at 5.0, rows 27.5 (were 6 or 8). The "2.5mm" in the EFD names is Norwe's
+    2.5 mm drawing grid, not the pin pitch; it is left as it was.
+- **ETD 44 vertical (Norwe 90646-186, 90630-186) footprint corrected (ABT #3614).**
+  `rowDistance` 37.3 -> 27.94 mm and `pitch` 5.0 -> 5.08 mm, as the sheets print them; names unchanged.
 
 - **Core coating `thickness` is a `dimensionWithTolerance`, no longer a number.**
   `schemas/magnetic/core/coating.json` `thickness` now `$ref`s the shared PEAS
