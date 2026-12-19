@@ -307,6 +307,10 @@
                     "description": "True if the component has a shielded construction.",
                     "type": "boolean"
                 },
+                "application": {
+                    "description": "What the component is built for, as its datasheet or catalogue states it: power (power inductors and transformers carrying load current), signalProcessing (RF and signal inductors, e.g. wirewound or multilayer chip inductors specified by Q and SRF), interferenceSuppression (EMI chokes and beads). Lets a cross-reference refuse to swap an RF chip inductor for a power inductor. Absent = not stated; never inferred from the part number.",
+                    "$ref": "./utils.json#/$defs/application"
+                },
                 "insulationGrade": {
                     "description": "Insulation grade classification as stated in the datasheet (e.g. 'reinforced', 'basic'). Aligns with IEC insulationType vocabulary.",
                     "type": "string",
