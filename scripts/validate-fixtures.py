@@ -36,6 +36,8 @@ MAP = {
     "magnetic/datasheet/balunElectrical": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetBalunElectrical",
     "magnetic/datasheet/pinout": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetPinout",
     "magnetic/datasheet/part": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetPart",
+    # the model UNION, so the oneOf subtype discriminator is exercised (MAS-RFC 0026)
+    "magnetic/datasheet/model": "https://psma.com/mas/magnetic.json#/$defs/magneticDatasheetInfo/properties/model",
 }
 
 

@@ -1,0 +1,176 @@
+{
+  "magnetic": {
+    "manufacturerInfo": {
+      "name": "Panasonic",
+      "reference": "ETQP3M100KVN",
+      "status": "production",
+      "datasheetUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf",
+      "family": "Power Choke Coil for Automotive-LP (MC type)",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "ETQP3M100KVN",
+          "description": "Power Choke Coil for Automotive-LP (MC type)",
+          "shielded": true,
+          "application": "power"
+        },
+        "electrical": [
+          {
+            "subtype": "inductor",
+            "inductance": {
+              "nominal": 9.999999999999999e-06
+            },
+            "dcResistance": {
+              "maximum": 0.0781
+            },
+            "ratedCurrents": [
+              2.9,
+              3.6,
+              5.8
+            ],
+            "saturationCurrentPeak": 5.8,
+            "inductancePoints": [
+              {
+                "current": 0.0,
+                "inductance": 1.0022e-05
+              },
+              {
+                "current": 0.9904,
+                "inductance": 9.831e-06
+              },
+              {
+                "current": 1.9974,
+                "inductance": 9.3716e-06
+              },
+              {
+                "current": 3.0045,
+                "inductance": 8.7975e-06
+              },
+              {
+                "current": 4.0116,
+                "inductance": 8.1467e-06
+              },
+              {
+                "current": 5.0186,
+                "inductance": 7.496e-06
+              },
+              {
+                "current": 5.9897,
+                "inductance": 6.8836e-06
+              },
+              {
+                "current": 6.9968,
+                "inductance": 6.3094e-06
+              },
+              {
+                "current": 8.0039,
+                "inductance": 5.8501e-06
+              },
+              {
+                "current": 9.0109,
+                "inductance": 5.3908e-06
+              },
+              {
+                "current": 10.018,
+                "inductance": 5.008e-06
+              },
+              {
+                "current": 11.025,
+                "inductance": 4.6252e-06
+              },
+              {
+                "current": 11.9961,
+                "inductance": 4.3955e-06
+              }
+            ]
+          }
+        ],
+        "mechanical": {
+          "length": {
+            "nominal": 0.006
+          },
+          "width": {
+            "nominal": 0.0064
+          },
+          "height": {
+            "nominal": 0.003
+          },
+          "weight": {
+            "nominal": 0.000585
+          }
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "maximum": 170.0
+          }
+        },
+        "provenance": [
+          {
+            "source": "scrape",
+            "sourceName": "Panasonic Industrial parametric search",
+            "sourceUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf",
+            "retrievedDate": "2026-08-01",
+            "verification": "partNamed",
+            "verificationDate": "2026-10-09"
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Panasonic datasheet",
+            "sourceUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf",
+            "retrievedDate": "2026-11-03",
+            "fields": [
+              "electrical.inductancePoints"
+            ],
+            "verification": "digitizedFromGraph",
+            "verificationDate": "2026-11-03",
+            "verificationMethod": "Inductance vs DC current read from the datasheet vector graph titled with the part number; L at the lowest current within the printed inductance tolerance; L at the stated saturation current shows the printed 30 % drop within 5 %"
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Panasonic datasheet",
+            "sourceUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf",
+            "retrievedDate": "2026-11-03",
+            "fields": [
+              "electrical.inductance",
+              "electrical.dcResistance",
+              "electrical.ratedCurrents",
+              "electrical.saturationCurrentPeak"
+            ],
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-07"
+          },
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Panasonic Industrial parametric search",
+            "sourceUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf",
+            "retrievedDate": "2026-08-01",
+            "fields": [
+              "part.application"
+            ],
+            "verification": "seriesConfirmed",
+            "verificationMethod": "Manufacturer-stored description names the kind: \"Power Choke Coil for Automotive-LP (MC type)\" (('power inductor/choke', 'Power Choke')).",
+            "verificationDate": "2026-12-19"
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Panasonic equivalent circuit model",
+            "sourceUrl": "https://industrial.panasonic.com/content/data/CC/files/ETQP3M100KVN.zip",
+            "retrievedDate": "2026-12-22",
+            "fields": [
+              "model"
+            ],
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-23",
+            "verificationMethod": "'Equivalent circuit models' sheet (ETQP3M100KVN.pdf in the zip): L1 9.81399 uH, C1 10.33 pF, R2 0.0749 Ohm, R1 16763.70 Ohm; circuit L1 || R1 || C1 in series with R2."
+          }
+        ],
+        "model": {
+          "subtype": "inductor",
+          "rs": 0.0749,
+          "lp": 9.81399e-06,
+          "rp": 16763.7,
+          "cp": 1.033e-11
+        }
+      }
+    }
+  }
+}

@@ -249,10 +249,13 @@
                     "$ref": "#/$defs/magneticDatasheetApplication"
                 },
                 "model": {
-                    "description": "Circuit model parameters for SPICE simulation, specialised per magnetic subtype. The required `subtype` field selects the variant. Only the chip-bead model is defined so far; transformer / inductor variants can be added to this oneOf.",
+                    "description": "Circuit model parameters for SPICE simulation, specialised per magnetic subtype. The required `subtype` field selects the variant: `chipBead` (MAS chip-bead model) or `inductor` (MAS-RFC 0026: R_s in series with L_p || R_p || C_p, as power-inductor equivalent-circuit sheets print it). Transformer and other variants can be added to this oneOf.",
                     "oneOf": [
                         {
                             "$ref": "#/$defs/magneticDatasheetChipBeadModel"
+                        },
+                        {
+                            "$ref": "#/$defs/magneticDatasheetInductorModel"
                         }
                     ]
                 },
@@ -1440,6 +1443,45 @@
                 "rp",
                 "cp",
                 "lp"
+            ],
+            "additionalProperties": false
+        },
+        "magneticDatasheetInductorModel": {
+            "title": "MagneticDatasheetInductorModel",
+            "description": "Equivalent-circuit model of an inductor as its manufacturer publishes it (MAS-RFC 0026): a series resistance rs in series with the parallel combination of an inductance lp, a resistance rp and a capacitance cp, i.e. Z(jw) = rs + 1 / (1/rp + 1/(jw lp) + jw cp). The topology is the chip-bead model's; the element names are the same so one netlist emitter serves both. All four elements are the published values of this part, never fitted or derived by the data pipeline; a sheet printing another topology (a ladder, a skin-effect branch) does not fit this variant. Values are the model's, not the datasheet ratings: lp is not the nominal inductance and rs is not the DC-resistance maximum.",
+            "type": "object",
+            "properties": {
+                "subtype": {
+                    "description": "Discriminator selecting this model variant.",
+                    "const": "inductor"
+                },
+                "rs": {
+                    "description": "Series resistance R_s, in Ohms (the element in series with the parallel tank; Panasonic prints it as R2).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "lp": {
+                    "description": "Inductance L_p of the parallel tank, in Henries (Panasonic L1).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "rp": {
+                    "description": "Parallel resistance R_p across L_p, in Ohms, modelling the losses that set the impedance peak at self-resonance (Panasonic R1).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "cp": {
+                    "description": "Parallel (inter-winding) capacitance C_p across L_p, in Farads (Panasonic C1).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            },
+            "required": [
+                "subtype",
+                "rs",
+                "lp",
+                "rp",
+                "cp"
             ],
             "additionalProperties": false
         },

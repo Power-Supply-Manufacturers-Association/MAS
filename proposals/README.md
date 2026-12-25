@@ -48,3 +48,4 @@ before any schema or code lands.
 | [0023](0023-formed-foil-terminals.md) | Foil ends formed into their own terminals: `connection.leadConductor` wording | **Implemented** | 2.10.0 |
 | [0024](0024-datasheet-pinout-for-magnetics.md) | Datasheet pinout of finished magnetics: `mechanical.pinout` (PEAS `pin` + `windings[]` pairs), `part.windingNames`; supersedes the `pinout` half of 0010 for datasheet magnetics | **Accepted** | 2.11.0 |
 | [0025](0025-adopt-peas-orderable-codes.md) | Adopt PEAS `manufacturerInfo.orderableCodes` (inherited through `allOf`, no MAS schema file change) | **Accepted** | 2.12.0 |
+| [0026](0026-inductor-equivalent-circuit-model.md) | Inductor equivalent-circuit model variant (`subtype: "inductor"`) in `magneticDatasheetInfo.model`: `rs` + `lp` ‖ `rp` ‖ `cp` | **Implemented** | 3.2.0 |

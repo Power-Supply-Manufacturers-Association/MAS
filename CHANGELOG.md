@@ -19,7 +19,7 @@ MAJOR.
 
 ## [Unreleased]
 
-The next release is **3.1.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, the additive datasheet balun variant to 2.10.0, the additive datasheet pinout to 2.11.0, the inherited PEAS `manufacturerInfo.orderableCodes` (MAS-RFC 0025) to 2.12.0, the additive bobbin `pinout.railDistance` to 2.13.0, the additive bobbin `pinout.railBlocks` to 2.14.0, the 43 renamed Norwe bobbin records in the *Breaking* block below to 3.0.0, and the `pinout.railBlocks` data added to 27 more Norwe formers after it to 3.1.0), a MAJOR one relative to 1.0.0 and to 2.x: the *Breaking* block below removes the
+The next release is **3.2.0** (`VERSION`; 2.0.0 was never tagged, the additive `pcbDesignRules.layerToLayer` below raised it to 2.1.0, the additive bobbin family `ei` to 2.2.0, the additive material `density`/`provenance` to 2.3.0, the additive wire-material `specificHeat` to 2.4.0, the relaxed core/winding loss bounds to 2.5.0, the additive connection `leadConductor`/`exit` to 2.6.0,, the relaxed datasheet reactance sign to 2.7.0, the additive core `effectiveParameters.fillFactor` to 2.8.0, the additive datasheet coupled-inductor curves to 2.9.0, the additive datasheet balun variant to 2.10.0, the additive datasheet pinout to 2.11.0, the inherited PEAS `manufacturerInfo.orderableCodes` (MAS-RFC 0025) to 2.12.0, the additive bobbin `pinout.railDistance` to 2.13.0, the additive bobbin `pinout.railBlocks` to 2.14.0, the 43 renamed Norwe bobbin records in the *Breaking* block below to 3.0.0, and the `pinout.railBlocks` data added to 27 more Norwe formers after it to 3.1.0, the additive datasheet `inductor` model variant (MAS-RFC 0026) to 3.2.0), a MAJOR one relative to 1.0.0 and to 2.x: the *Breaking* block below removes the
 top-level `masVersion` and `masConformance` fields, renames/replaces material records
 (`TMFD`, `Metglas`, `Finemet`) and turns the core coating thickness from a number into a
 `dimensionWithTolerance`, so a document that uses any of them becomes invalid or stops
@@ -27,6 +27,14 @@ resolving. Everything else below is additive (new optional fields and new record
 requirement relaxed.
 
 ### Added
+
+- **Inductor equivalent-circuit model (MAS-RFC 0026).** `magneticDatasheetInfo.model` gains a
+  second closed variant, `subtype: "inductor"` (`magnetic.json#/$defs/magneticDatasheetInductorModel`):
+  `rs` in series with `lp` ‖ `rp` ‖ `cp` (Ω, H, Ω, F; all required, > 0), the circuit Panasonic prints
+  for its ETQP power inductors (R2 + L1 ‖ R1 ‖ C1). Element names follow the `chipBead` model, which has the
+  same topology. Additive: existing documents validate unchanged. Generated C++ bindings: quicktype merges
+  the two variants, so `MagneticDatasheetChipBeadModel` becomes `MagneticDatasheetModel` and
+  `ModelSubtype` gains `INDUCTOR`.
 
 - **Pin rail shape on a bobbin's pinout (ABT #3622).** Optional `pinout.railBlocks`
   (`magnetic/bobbin.json#/$defs/pinout`): the plastic that holds the pins, as the manufacturer draws
